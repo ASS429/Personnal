@@ -116,7 +116,7 @@ const Carte = ({ projet, children }: { projet: Projet; children: ReactNode }) =>
     // Hauteur fixée sur l'écran en mode horizontal : sous la barre de navigation, jamais rognée.
     <div
       data-carte
-      data-reveal
+      data-reveal-carte
       className="tilt-scene shrink-0 lg:h-[min(36rem,calc(100svh-9rem))] lg:w-[min(30rem,36vw)]"
     >
       <Element
@@ -200,6 +200,29 @@ const ProjectsSection = () => {
           },
         });
         defilement.current = tween.scrollTrigger ?? null;
+
+        // Pendant la traversée, le logo et le numéro de chaque carte glissent en sens
+        // contraires : la carte gagne de la profondeur.
+        gsap.utils.toArray<HTMLElement>("[data-carte]", el).forEach((carte) => {
+          const traversee = {
+            containerAnimation: tween,
+            trigger: carte,
+            start: "left right",
+            end: "right left",
+            scrub: true,
+          };
+          gsap.fromTo(
+            carte.querySelector("[data-icone]"),
+            { xPercent: 45 },
+            { xPercent: -45, ease: "none", scrollTrigger: traversee },
+          );
+          gsap.fromTo(
+            carte.querySelector("[data-numero]"),
+            { xPercent: -40 },
+            { xPercent: 80, ease: "none", scrollTrigger: traversee },
+          );
+        });
+
         return () => {
           defilement.current = null;
         };
@@ -220,7 +243,7 @@ const ProjectsSection = () => {
   };
 
   return (
-    <section id="projects" ref={racine} className="relative bg-bg lg:h-[100svh] lg:[overflow:clip]">
+    <section id="projects" ref={racine} className="section-alt relative isolate overflow-hidden lg:h-[100svh] lg:[overflow:clip]">
       <div
         ref={piste}
         onFocus={onFocus}
@@ -231,7 +254,7 @@ const ProjectsSection = () => {
           <h2 data-split className="text-fluid-5 leading-[1.02] text-ink">
             Projets <span className="font-display italic text-accent">sélectionnés</span>
           </h2>
-          <p data-reveal className="mt-6 max-w-[36ch] text-fluid-0 leading-relaxed text-muted">
+          <p data-split className="mt-6 max-w-[36ch] text-fluid-0 leading-relaxed text-muted">
             Des prestations pour des clients, mon SaaS, un mémoire et des projets personnels. Cinq en
             ligne, un sur demande.
           </p>
@@ -243,10 +266,11 @@ const ProjectsSection = () => {
 
         {PROJETS.map((p, i) => (
           <Carte key={p.title} projet={p}>
-            <div className="relative grid aspect-[16/10] place-items-center overflow-hidden border-b border-line bg-raised lg:aspect-auto lg:min-h-0 lg:flex-1">
+            <div className="carte-scene relative grid aspect-[16/10] place-items-center overflow-hidden border-b border-line lg:aspect-auto lg:min-h-0 lg:flex-1">
               <div aria-hidden="true" className="carte-lueur absolute inset-0" />
               <span
                 aria-hidden="true"
+                data-numero
                 className="numero-contour absolute left-6 top-4 font-display text-fluid-4 font-semibold leading-none"
               >
                 {String(i + 1).padStart(2, "0")}
@@ -256,14 +280,17 @@ const ProjectsSection = () => {
                   Projet phare
                 </span>
               )}
-              <img
-                src={p.icon}
-                alt={`Logo de ${p.title}`}
-                className="relative h-24 w-24 rounded-3xl object-cover shadow-[var(--shadow)] transition-transform duration-700 ease-out-quint group-hover:scale-110 md:h-28 md:w-28"
-                loading="lazy"
-                width={512}
-                height={512}
-              />
+              {/* Enveloppe pour la parallaxe GSAP : le zoom au survol reste sur l'image. */}
+              <span data-icone className="relative">
+                <img
+                  src={p.icon}
+                  alt={`Logo de ${p.title}`}
+                  className="h-24 w-24 rounded-3xl object-cover shadow-[var(--shadow)] transition-transform duration-700 ease-out-quint group-hover:scale-110 md:h-28 md:w-28"
+                  loading="lazy"
+                  width={512}
+                  height={512}
+                />
+              </span>
             </div>
 
             <div className="flex flex-1 flex-col justify-between p-7 md:p-8 lg:flex-none">

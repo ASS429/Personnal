@@ -21,7 +21,12 @@
     --faint: oklch(0.57 0.032 237);
     --accent: oklch(0.53 0.125 87);
     --accent-ink: oklch(0.99 0.01 87);
-    --halo: oklch(0.53 0.125 87 / 0.16);
+    /* Or clair et léger : l'or foncé du texte, étalé en lueur, virait au beige gris sur ce fond froid. */
+    --halo: oklch(0.84 0.11 85 / 0.32);
+    --bg-alt: oklch(0.955 0.013 237);
+    --lueur-or: oklch(0.86 0.1 85 / 0.38);
+    --lueur-bleu: oklch(0.83 0.06 237 / 0.5);
+    --contour: oklch(0.245 0.05 237 / 0.13);
     --veil: 0.72;
 
     /*
@@ -67,6 +72,10 @@
       --accent: oklch(0.81 0.13 87);
       --accent-ink: oklch(0.18 0.04 87);
       --halo: oklch(0.81 0.13 87 / 0.22);
+      --bg-alt: oklch(0.185 0.037 237);
+      --lueur-or: oklch(0.81 0.13 87 / 0.1);
+      --lueur-bleu: oklch(0.42 0.09 240 / 0.3);
+      --contour: oklch(0.97 0.01 237 / 0.09);
       --veil: 0.55;
       --shadow: 0 1px 2px oklch(0 0 0 / 0.4), 0 12px 32px oklch(0 0 0 / 0.45);
     }
@@ -84,6 +93,10 @@
     --accent: oklch(0.81 0.13 87);
     --accent-ink: oklch(0.18 0.04 87);
     --halo: oklch(0.81 0.13 87 / 0.22);
+    --bg-alt: oklch(0.185 0.037 237);
+    --lueur-or: oklch(0.81 0.13 87 / 0.1);
+    --lueur-bleu: oklch(0.42 0.09 240 / 0.3);
+    --contour: oklch(0.97 0.01 237 / 0.09);
     --veil: 0.55;
     --shadow: 0 1px 2px oklch(0 0 0 / 0.4), 0 12px 32px oklch(0 0 0 / 0.45);
   }
@@ -314,8 +327,67 @@
     }
   }
 
+  /*
+    Thème clair : la nuit passe par l'aube avant le jour. Un fondu direct du
+    bleu nuit au blanc froid traversait un gris terne à mi-hauteur.
+  */
   .hero-raccord {
+    background: linear-gradient(
+      to bottom,
+      var(--nuit),
+      oklch(0.3 0.065 240) 26%,
+      oklch(0.6 0.065 236) 55%,
+      oklch(0.87 0.028 237) 80%,
+      var(--bg)
+    );
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .hero-raccord {
+      background: linear-gradient(to bottom, var(--nuit), var(--bg));
+    }
+  }
+
+  :root[data-theme="dark"] .hero-raccord {
     background: linear-gradient(to bottom, var(--nuit), var(--bg));
+  }
+
+  /* Une section sur deux sur un fond voisin, fondu aux bords : la page prend du relief sans coupure. */
+  .section-alt {
+    background: linear-gradient(
+      to bottom,
+      var(--bg),
+      var(--bg-alt) 9rem,
+      var(--bg-alt) calc(100% - 9rem),
+      var(--bg)
+    );
+  }
+
+  /* Lueurs de fond, déplacées au défilement : un dégradé radial, aucun filtre de flou à recalculer. */
+  .lueur {
+    position: absolute;
+    z-index: -1;
+    width: min(70vmax, 900px);
+    aspect-ratio: 1;
+    border-radius: 9999px;
+    pointer-events: none;
+  }
+
+  .lueur-or {
+    background: radial-gradient(closest-side, var(--lueur-or), transparent);
+  }
+
+  .lueur-bleu {
+    background: radial-gradient(closest-side, var(--lueur-bleu), transparent);
+  }
+
+  /* Numéro de chapitre géant, détouré, derrière le titre. */
+  .numero-geant {
+    font-size: clamp(7rem, 17vw, 15rem);
+    line-height: 0.8;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--contour);
+    letter-spacing: -0.04em;
   }
 
   /* Grain de pellicule, fixe : de la matière sans coût d'animation. */
@@ -351,13 +423,17 @@
 
   /* ---------- Cartes projet ---------- */
 
+  .carte-scene {
+    background: linear-gradient(160deg, var(--surface), var(--raised));
+  }
+
   .carte-lueur {
-    background: radial-gradient(60% 70% at 50% 60%, var(--halo), transparent 70%);
+    background: radial-gradient(55% 65% at 50% 58%, var(--halo), transparent 72%);
   }
 
   .numero-contour {
     color: transparent;
-    -webkit-text-stroke: 1px var(--border);
+    -webkit-text-stroke: 1.5px var(--contour);
   }
 
   .contact-lueur {

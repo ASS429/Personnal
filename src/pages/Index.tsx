@@ -14,7 +14,9 @@ import { AVEC_MOUVEMENT, ScrollTrigger, SplitText, gsap, useGSAP } from "@/lib/g
   Les sections se contentent de poser des attributs ; toutes les animations au
   défilement sont branchées ici, en un seul endroit :
   data-reveal       apparaît en montant, par lots
-  data-split        titre dévoilé ligne par ligne
+  data-reveal-carte carte qui se redresse en 3D en arrivant, par lots
+  data-parallax     décor qui file plus lentement que la page (valeur = amplitude)
+  data-split        titre ou chapô dévoilé ligne par ligne
   data-scrub-words  phrase dont les mots s'allument au rythme du défilement
   data-trait        filet qui se dessine de gauche à droite
   data-compte       nombre qui défile jusqu'à sa valeur
@@ -49,6 +51,50 @@ const Index = () => {
               stagger: 0.09,
               overwrite: true,
             }),
+        });
+
+        // Les cartes arrivent couchées vers l'arrière et se redressent, comme posées devant la caméra.
+        const cartes = q("[data-reveal-carte]");
+        gsap.set(cartes, {
+          opacity: 0,
+          y: 70,
+          rotateX: 14,
+          scale: 0.96,
+          transformPerspective: 1000,
+          transformOrigin: "50% 100%",
+        });
+        ScrollTrigger.batch(cartes, {
+          start: "top 92%",
+          once: true,
+          onEnter: (lot) =>
+            gsap.to(lot, {
+              opacity: 1,
+              y: 0,
+              rotateX: 0,
+              scale: 1,
+              duration: 1.3,
+              ease: "expo.out",
+              stagger: 0.12,
+              overwrite: true,
+            }),
+        });
+
+        q("[data-parallax]").forEach((decor) => {
+          const amplitude = parseFloat(decor.dataset.parallax ?? "0.2") * 100;
+          gsap.fromTo(
+            decor,
+            { yPercent: -amplitude },
+            {
+              yPercent: amplitude,
+              ease: "none",
+              scrollTrigger: {
+                trigger: decor.closest("section"),
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true,
+              },
+            },
+          );
         });
 
         q("[data-split]").forEach((titre) => {
@@ -130,7 +176,7 @@ const Index = () => {
       <SiteNav />
       <HeroSection />
       {/* Raccord de la nuit du hero vers le fond de page, clair ou sombre. */}
-      <div aria-hidden="true" className="hero-raccord h-28 md:h-40" />
+      <div aria-hidden="true" className="hero-raccord h-40 md:h-64" />
 
       <main>
         <AboutSection />

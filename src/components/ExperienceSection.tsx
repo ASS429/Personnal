@@ -20,7 +20,7 @@ const PRESTATIONS = [
 ];
 
 const ExperienceSection = () => (
-  <section id="experience" className="overflow-hidden bg-bg px-6 py-24 md:py-36">
+  <section id="experience" className="relative isolate overflow-hidden bg-bg px-6 py-24 md:py-36">
     <div className="mx-auto max-w-5xl">
       <Chapitre numero="03" titre="Expérience" />
 
@@ -28,7 +28,7 @@ const ExperienceSection = () => (
         Développeur web <span className="font-display italic text-accent">freelance</span>.
       </h2>
 
-      <p data-reveal className="mb-12 max-w-measure text-fluid-1 leading-relaxed text-muted md:mb-16">
+      <p data-split className="mb-12 max-w-measure text-fluid-1 leading-relaxed text-muted md:mb-16">
         Deux prestations livrées pour des clients réels, menées en parallèle du Master MIAGE, de la
         prise de besoin jusqu'à la mise en ligne.
       </p>

@@ -24,7 +24,7 @@ const education = [
 ];
 
 const EducationSection = () => (
-  <section id="education" className="overflow-hidden bg-bg px-6 py-24 md:py-36">
+  <section id="education" className="relative isolate overflow-hidden bg-bg px-6 py-24 md:py-36">
     <div className="mx-auto max-w-5xl">
       <Chapitre numero="05" titre="Formation" />
 

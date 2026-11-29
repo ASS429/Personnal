@@ -8,7 +8,8 @@ const REPERES = [
 ];
 
 const AboutSection = () => (
-  <section id="about" className="relative bg-bg px-6 pb-16 pt-12 md:pb-24 md:pt-16">
+  <section id="about" className="relative isolate overflow-hidden bg-bg px-6 pb-16 pt-12 md:pb-24 md:pt-16">
+    <div aria-hidden="true" data-parallax="0.25" className="lueur lueur-or -right-[20vmax] top-0" />
     <div className="mx-auto max-w-6xl">
       <Chapitre numero="01" titre="À propos" />
 

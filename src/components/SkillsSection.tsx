@@ -53,7 +53,8 @@ const skills = [
 const BANDE = skills.flatMap((s) => s.tags);
 
 const SkillsSection = () => (
-  <section id="skills" className="overflow-hidden bg-bg py-24 md:py-36">
+  <section id="skills" className="section-alt relative isolate overflow-hidden py-24 md:py-36">
+    <div aria-hidden="true" data-parallax="0.3" className="lueur lueur-bleu -left-[25vmax] top-1/4" />
     <div className="mx-auto max-w-6xl px-6">
       <Chapitre numero="02" titre="Compétences" />
       <h2 data-split className="mb-12 text-fluid-4 text-ink md:mb-16">
@@ -66,7 +67,7 @@ const SkillsSection = () => (
           return (
             <div
               key={s.title}
-              data-reveal
+              data-reveal-carte
               className={`panel rounded-3xl p-8 md:p-10${s.wide ? " md:col-span-2" : ""}`}
             >
               <div className="mb-6 flex items-start justify-between">

@@ -17,7 +17,7 @@ const interests = [
 const PersonalSection = () => (
     <section
       id="personal"
-      className="bg-bg py-28 md:py-40 px-6 overflow-hidden bg-[radial-gradient(ellipse_at_center,_rgba(255,255,255,0.02)_0%,_transparent_60%)]"
+      className="section-alt relative isolate overflow-hidden px-6 py-28 md:py-40"
     >
       <div className="max-w-6xl mx-auto">
         <Chapitre numero="06" titre="Personnel" />
@@ -29,7 +29,7 @@ const PersonalSection = () => (
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
           {/* Languages */}
-          <div data-reveal
+          <div data-reveal-carte
             className="panel rounded-3xl p-8 md:p-10"
           >
             <div className="flex items-start justify-between mb-8">
@@ -54,7 +54,7 @@ const PersonalSection = () => (
           </div>
 
           {/* Interests */}
-          <div data-reveal
+          <div data-reveal-carte
             className="panel rounded-3xl p-8 md:p-10"
           >
             <div className="flex items-start justify-between mb-8">
