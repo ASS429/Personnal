@@ -25,17 +25,8 @@ type Projet = {
 const WHATSAPP = "221781571009";
 const EMAIL = "sanarfang429@gmail.com";
 
+// PasseTemps est le projet phare depuis le 29/11/2026 (choix d'Arfang) ; ACT reste en tête de l'Expérience.
 const PROJETS: Projet[] = [
-  {
-    tag: "Tourisme",
-    title: "Africa Connection Tours",
-    role: "Prestation pour l'agence",
-    description:
-      "Site multilingue et back-office d'un tour-opérateur dakarois actif depuis 1996 : circuits, excursions et devis sur-mesure au Sénégal et en Afrique de l'Ouest. Livré dans les délais, en production sur son propre domaine.",
-    url: "https://act-senegal.com",
-    icon: actIcon,
-    phare: true,
-  },
   {
     tag: "Réservation",
     title: "PasseTemps",
@@ -44,6 +35,16 @@ const PROJETS: Projet[] = [
       "Plateforme de réservation de logements au Sénégal — villas, résidences, appartements et chambres, à la nuitée comme à la journée. Recherche par ville et dates, tarifs affichés, espace propriétaire. Je couvre toute la partie informatique, conception et développement web et mobile.",
     url: "https://passetemps.sn",
     icon: passetempsIcon,
+    phare: true,
+  },
+  {
+    tag: "Tourisme",
+    title: "Africa Connection Tours",
+    role: "Prestation pour l'agence",
+    description:
+      "Site multilingue et back-office d'un tour-opérateur dakarois actif depuis 1996 : circuits, excursions et devis sur-mesure au Sénégal et en Afrique de l'Ouest. Livré dans les délais, en production sur son propre domaine.",
+    url: "https://act-senegal.com",
+    icon: actIcon,
   },
   {
     tag: "Commerce",
@@ -280,17 +281,23 @@ const ProjectsSection = () => {
                   Projet phare
                 </span>
               )}
-              {/* Enveloppe pour la parallaxe GSAP : le zoom au survol reste sur l'image. */}
-              <span data-icone className="relative">
-                <img
-                  src={p.icon}
-                  alt={`Logo de ${p.title}`}
-                  className="h-24 w-24 rounded-3xl object-cover shadow-[var(--shadow)] transition-transform duration-700 ease-out-quint group-hover:scale-110 md:h-28 md:w-28"
-                  loading="lazy"
-                  width={512}
-                  height={512}
-                />
-              </span>
+              {/*
+                Centré par un calque plein cadre : Safari ne centrait pas l'icône dans la
+                grille dont la hauteur vient d'aspect-ratio, il la collait en haut.
+                L'enveloppe porte la parallaxe GSAP, le zoom au survol reste sur l'image.
+              */}
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span data-icone className="block">
+                  <img
+                    src={p.icon}
+                    alt={`Logo de ${p.title}`}
+                    className="block h-24 w-24 rounded-3xl object-cover shadow-[var(--shadow)] transition-transform duration-700 ease-out-quint group-hover:scale-110 md:h-28 md:w-28"
+                    loading="lazy"
+                    width={512}
+                    height={512}
+                  />
+                </span>
+              </div>
             </div>
 
             <div className="flex flex-1 flex-col justify-between p-7 md:p-8 lg:flex-none">

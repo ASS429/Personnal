@@ -27,7 +27,9 @@ const Index = () => {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(AVEC_MOUVEMENT, () => {
+      // « large » relance tout au passage des 1024 px, où la section Projets se fige ou se libère.
+      mm.add({ mouvement: AVEC_MOUVEMENT, large: "(min-width: 1024px)" }, (ctx) => {
+        if (!ctx.conditions?.mouvement) return;
         const q = gsap.utils.selector(racine);
 
         gsap.fromTo(
@@ -36,47 +38,76 @@ const Index = () => {
           { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } },
         );
 
-        const aReveler = q("[data-reveal]");
-        // Opacité et non visibility : un élément pas encore révélé doit rester atteignable au clavier.
-        gsap.set(aReveler, { opacity: 0, y: 40 });
-        ScrollTrigger.batch(aReveler, {
-          start: "top 90%",
-          once: true,
-          onEnter: (lot) =>
-            gsap.to(lot, {
-              opacity: 1,
-              y: 0,
-              duration: 1.1,
-              ease: "expo.out",
-              stagger: 0.09,
-              overwrite: true,
-            }),
-        });
+        /*
+          Quand la section Projets est figée pour sa piste horizontale, ses éléments
+          sortent à la fin de l'enveloppe de figeage, qui inclut toute la piste. Sinon leur
+          sortie tomberait au milieu, cartes encore à l'écran. (pinnedContainer ne couvre
+          que les déclencheurs qui démarrent après le figeage, pas ceux-ci.)
+        */
+        const epingle = document.getElementById("projects");
+        const enveloppe = epingle?.parentElement?.classList.contains("pin-spacer")
+          ? epingle.parentElement
+          : undefined;
+        const dans = (el: Element) => (enveloppe && epingle?.contains(el) ? enveloppe : undefined);
 
-        // Les cartes arrivent couchées vers l'arrière et se redressent, comme posées devant la caméra.
-        const cartes = q("[data-reveal-carte]");
-        gsap.set(cartes, {
-          opacity: 0,
-          y: 70,
-          rotateX: 14,
-          scale: 0.96,
-          transformPerspective: 1000,
-          transformOrigin: "50% 100%",
-        });
-        ScrollTrigger.batch(cartes, {
-          start: "top 92%",
-          once: true,
-          onEnter: (lot) =>
-            gsap.to(lot, {
-              opacity: 1,
-              y: 0,
-              rotateX: 0,
-              scale: 1,
-              duration: 1.3,
-              ease: "expo.out",
-              stagger: 0.12,
-              overwrite: true,
-            }),
+        /*
+          Apparitions rejouées dans les deux sens : en descendant, l'élément arrive par
+          le bas ; en remontant, par le haut. Sorti de l'écran, il se remet en attente.
+          Opacité et non visibility : un élément en attente reste atteignable au clavier.
+        */
+        const rejouer = (
+          elements: HTMLElement[],
+          cache: (sens: 1 | -1) => gsap.TweenVars,
+          montre: gsap.TweenVars,
+        ) => {
+          const entrer = (lot: Element[], sens: 1 | -1) =>
+            gsap.fromTo(lot, cache(sens), { ...montre, overwrite: true });
+          const attendre = (lot: Element[], sens: 1 | -1) =>
+            gsap.set(lot, { ...cache(sens), overwrite: true });
+          for (const fin of [undefined, enveloppe]) {
+            const lot = elements.filter((el) => dans(el) === fin);
+            if (!lot.length) continue;
+            gsap.set(lot, cache(1));
+            ScrollTrigger.batch(lot, {
+              start: "top 92%",
+              end: "bottom 8%",
+              // batch transmet toutes ses options à chaque déclencheur ; seul son type oublie celle-ci.
+              ...{ endTrigger: fin },
+              onEnter: (l) => entrer(l, 1),
+              onLeave: (l) => attendre(l, -1),
+              onEnterBack: (l) => entrer(l, -1),
+              onLeaveBack: (l) => attendre(l, 1),
+            });
+          }
+        };
+
+        rejouer(
+          q("[data-reveal]"),
+          (sens) => ({ opacity: 0, y: 40 * sens }),
+          { opacity: 1, y: 0, duration: 1.1, ease: "expo.out", stagger: 0.09 },
+        );
+
+        // Les cartes arrivent couchées et se redressent, comme posées devant la caméra.
+        rejouer(
+          q("[data-reveal-carte]"),
+          (sens) => ({
+            opacity: 0,
+            y: 70 * sens,
+            rotateX: 14 * sens,
+            scale: 0.96,
+            transformPerspective: 1000,
+            transformOrigin: sens === 1 ? "50% 100%" : "50% 0%",
+          }),
+          { opacity: 1, y: 0, rotateX: 0, scale: 1, duration: 1.3, ease: "expo.out", stagger: 0.12 },
+        );
+
+        // Titres, filets et compteurs : rejoués à chaque entrée, remis à zéro à chaque sortie.
+        const declencheur = (el: Element, start: string) => ({
+          trigger: el,
+          start,
+          end: "bottom 8%",
+          endTrigger: dans(el),
+          toggleActions: "play reset play reset",
         });
 
         q("[data-parallax]").forEach((decor) => {
@@ -108,7 +139,7 @@ const Index = () => {
                 duration: 1.3,
                 ease: "expo.out",
                 stagger: 0.1,
-                scrollTrigger: { trigger: titre, start: "top 88%", once: true },
+                scrollTrigger: declencheur(titre, "top 88%"),
               }),
           });
         });
@@ -137,7 +168,7 @@ const Index = () => {
             transformOrigin: "left center",
             duration: 1.4,
             ease: "expo.inOut",
-            scrollTrigger: { trigger: trait, start: "top 92%", once: true },
+            scrollTrigger: declencheur(trait, "top 92%"),
           });
         });
 
@@ -147,7 +178,7 @@ const Index = () => {
             snap: { textContent: 1 },
             duration: 1.6,
             ease: "power2.out",
-            scrollTrigger: { trigger: nombre, start: "top 92%", once: true },
+            scrollTrigger: declencheur(nombre, "top 92%"),
           });
         });
 
