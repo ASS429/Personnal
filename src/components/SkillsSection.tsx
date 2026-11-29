@@ -1,5 +1,4 @@
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import Chapitre from "@/components/Chapitre";
 import { Palette, Layout, Code2, Server, Briefcase } from "lucide-react";
 
 const skills = [
@@ -50,65 +49,61 @@ const skills = [
   },
 ];
 
-const SkillsSection = () => {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-100px" });
+// Bande défilante : les mêmes mots que les cartes, en décor. Doublée pour boucler sans couture.
+const BANDE = skills.flatMap((s) => s.tags);
 
-  return (
-    <section
-      id="skills"
-      ref={ref}
-      className="bg-bg py-28 md:py-40 px-6 overflow-hidden bg-[radial-gradient(ellipse_at_center,_rgba(255,255,255,0.02)_0%,_transparent_60%)]"
-    >
-      <div className="max-w-6xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7 }}
-          className="flex items-end justify-between mb-12 md:mb-16"
-        >
-          <h2 className="text-fluid-4 text-ink tracking-tight">
-            Ce que je <span className="font-display italic text-accent">fais</span>
-          </h2>
-          <p className="text-faint text-sm hidden md:block">Compétences</p>
-        </motion.div>
+const SkillsSection = () => (
+  <section id="skills" className="overflow-hidden bg-bg py-24 md:py-36">
+    <div className="mx-auto max-w-6xl px-6">
+      <Chapitre numero="02" titre="Compétences" />
+      <h2 data-split className="mb-12 text-fluid-4 text-ink md:mb-16">
+        Ce que je <span className="font-display italic text-accent">fais</span>
+      </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-          {skills.map((s, i) => {
-            const Icon = s.icon;
-            return (
-              <motion.div
-                key={s.title}
-                initial={{ opacity: 0, y: 40 }}
-                animate={inView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.7, delay: 0.1 * (i + 1) }}
-                className={`panel rounded-3xl p-8 md:p-10${s.wide ? " md:col-span-2" : ""}`}
-              >
-                <div className="flex items-start justify-between mb-6">
-                  <div className="panel rounded-2xl p-3">
-                    <Icon size={22} className="text-ink" />
-                  </div>
-                  <p className="text-faint text-xs tracking-widest uppercase">{s.tag}</p>
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
+        {skills.map((s) => {
+          const Icon = s.icon;
+          return (
+            <div
+              key={s.title}
+              data-reveal
+              className={`panel rounded-3xl p-8 md:p-10${s.wide ? " md:col-span-2" : ""}`}
+            >
+              <div className="mb-6 flex items-start justify-between">
+                <div className="panel rounded-2xl p-3">
+                  <Icon size={22} className="text-ink" />
                 </div>
-                <h3 className="text-ink text-fluid-2 mb-3 tracking-tight">{s.title}</h3>
-                <p className="text-muted text-sm leading-relaxed mb-5">{s.description}</p>
-                <div className="flex flex-wrap gap-2">
-                  {s.tags.map((t) => (
-                    <span
-                      key={t}
-                      className="border border-line rounded-full px-3 py-1 text-muted text-xs tracking-wide"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
+                <p className="text-xs uppercase tracking-widest text-faint">{s.tag}</p>
+              </div>
+              <h3 className="mb-3 text-fluid-2 tracking-tight text-ink">{s.title}</h3>
+              <p className="mb-5 text-sm leading-relaxed text-muted">{s.description}</p>
+              <div className="flex flex-wrap gap-2">
+                {s.tags.map((t) => (
+                  <span
+                    key={t}
+                    className="rounded-full border border-line px-3 py-1 text-xs tracking-wide text-muted"
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+          );
+        })}
       </div>
-    </section>
-  );
-};
+    </div>
+
+    <div aria-hidden="true" className="bande mt-20 border-y border-line py-6 md:mt-28">
+      <div className="bande-piste">
+        {[...BANDE, ...BANDE].map((mot, i) => (
+          <span key={i} className="flex shrink-0 items-center gap-8 pr-8 font-display text-fluid-3 italic text-faint">
+            {mot}
+            <span className="h-2 w-2 rounded-full bg-accent" />
+          </span>
+        ))}
+      </div>
+    </div>
+  </section>
+);
 
 export default SkillsSection;

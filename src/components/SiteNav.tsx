@@ -6,6 +6,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 const LIENS = [
   { href: "#about", label: "À propos" },
   { href: "#skills", label: "Compétences" },
+  { href: "#experience", label: "Expérience" },
   { href: "#projects", label: "Projets" },
   { href: "#education", label: "Formation" },
   { href: "#contact", label: "Contact" },

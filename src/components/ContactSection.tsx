@@ -1,57 +1,65 @@
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
-import { Mail, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, FileText, Mail } from "lucide-react";
+import WhatsAppIcon from "@/components/WhatsAppIcon";
 
-const ContactSection = () => {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-100px" });
-  const email = "sanarfang429@gmail.com";
+const EMAIL = "sanarfang429@gmail.com";
 
-  return (
-    <section
-      id="contact"
-      ref={ref}
-      className="bg-bg pt-28 md:pt-40 pb-16 md:pb-20 px-6 overflow-hidden bg-[radial-gradient(ellipse_at_bottom,_rgba(255,255,255,0.04)_0%,_transparent_70%)]"
-    >
-      <div className="max-w-5xl mx-auto text-center flex flex-col items-center gap-10">
+const ContactSection = () => (
+  <section
+    id="contact"
+    className="relative overflow-hidden bg-bg px-6 pb-16 pt-28 md:pb-20 md:pt-40"
+  >
+    <div aria-hidden="true" className="contact-lueur pointer-events-none absolute inset-0" />
 
-        <motion.h2
-          initial={{ opacity: 0, y: 40 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.1 }}
-          className="text-5xl md:text-7xl lg:text-8xl text-ink tracking-tight leading-[1.05]"
+    <div className="relative mx-auto flex max-w-5xl flex-col items-center gap-10 text-center">
+      <p
+        data-reveal
+        className="flex items-center gap-4 text-fluid--1 font-semibold uppercase tracking-[0.22em] text-accent"
+      >
+        <span className="tabular-nums">07</span>
+        <span aria-hidden="true" className="h-px w-12 bg-accent" />
+        <span className="text-muted">Contact</span>
+      </p>
+
+      <h2 data-split className="text-5xl leading-[1.05] tracking-tight text-ink md:text-7xl lg:text-8xl">
+        Construisons <span className="font-display italic text-accent">quelque chose</span> ensemble.
+      </h2>
+
+      <a
+        data-reveal
+        href={`mailto:${EMAIL}`}
+        className="panel flex items-center gap-3 rounded-full py-2 pl-6 pr-2 transition-transform duration-300 ease-out-quint hover:scale-[1.03]"
+      >
+        <Mail size={18} className="text-muted" />
+        <span className="text-sm text-ink md:text-base">{EMAIL}</span>
+        <span className="rounded-full bg-accent p-2.5 text-accent-ink">
+          <ArrowUpRight size={16} />
+        </span>
+      </a>
+
+      <div data-reveal className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+        <a
+          href="https://wa.me/221781571009"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center gap-2 text-fluid--1 font-medium text-muted transition-colors hover:text-ink"
         >
-          Construisons <span className="font-display italic text-accent">quelque chose</span>
-          <br />
-          ensemble.
-        </motion.h2>
-
-        <motion.a
-          href={`mailto:${email}`}
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, delay: 0.25 }}
-          whileHover={{ scale: 1.03 }}
-          className="panel rounded-full pl-6 pr-2 py-2 flex items-center gap-3"
+          <WhatsAppIcon size={16} /> WhatsApp
+        </a>
+        <a
+          href="/cv"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center gap-2 text-fluid--1 font-medium text-muted transition-colors hover:text-ink"
         >
-          <Mail size={18} className="text-muted" />
-          <span className="text-ink text-sm md:text-base">{email}</span>
-          <span className="bg-accent rounded-full p-2.5 text-accent-ink">
-            <ArrowUpRight size={16} />
-          </span>
-        </motion.a>
-
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={inView ? { opacity: 1 } : {}}
-          transition={{ duration: 0.8, delay: 0.4 }}
-          className="text-faint text-xs tracking-widest uppercase pt-16"
-        >
-          © {new Date().getFullYear()} Arfang Souleymane Sané
-        </motion.p>
+          <FileText size={16} /> Mon CV
+        </a>
       </div>
-    </section>
-  );
-};
+
+      <p className="pt-16 text-xs uppercase tracking-widest text-faint">
+        © {new Date().getFullYear()} Arfang Souleymane Sané
+      </p>
+    </div>
+  </section>
+);
 
 export default ContactSection;

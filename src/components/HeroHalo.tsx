@@ -1,9 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type MutableRefObject } from "react";
 import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
-  Clock,
   Color,
   Mesh,
   PerspectiveCamera,
@@ -15,14 +14,49 @@ import {
 } from "three";
 
 /*
-  Prolonge en 3D les étoiles de la vidéo : une coquille de points qui dérive
-  lentement, plus un halo doré derrière le titre. Rendu en additif par-dessus
-  la vidéo, donc seules les zones claires ressortent.
+  Ciel de nuit en 3D derrière le portrait : une coquille d'étoiles qui dérive,
+  une poussière dorée qui monte, et un halo doré derrière la tête. Au
+  défilement, la caméra avance dans les étoiles (progres : 0 → 1).
 */
 
-const NB_ETOILES = 1400;
+const NB_ETOILES = 1100;
+const NB_POUSSIERE = 90;
 const RAYON_INT = 12;
 const RAYON_EXT = 46;
+const AVANCEE_CAMERA = 36;
+
+const VERT_POUSSIERE = /* glsl */ `
+  attribute float aTaille;
+  attribute float aVitesse;
+  uniform float uTemps;
+  uniform float uRatio;
+  varying float vFondu;
+
+  void main() {
+    vec3 p = position;
+    // Monte en boucle sur 24 unités, sans calcul côté CPU.
+    p.y = mod(p.y + uTemps * aVitesse + 12.0, 24.0) - 12.0;
+    p.x += sin(uTemps * 0.3 + position.z) * 0.4;
+    vFondu = smoothstep(12.0, 6.0, abs(p.y));
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    gl_PointSize = aTaille * uRatio * (300.0 / max(-mv.z, 0.001));
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+const FRAG_POUSSIERE = /* glsl */ `
+  precision mediump float;
+  uniform vec3 uOr;
+  uniform float uOpacite;
+  varying float vFondu;
+
+  void main() {
+    float d = length(gl_PointCoord - 0.5);
+    if (d > 0.5) discard;
+    float a = pow(smoothstep(0.5, 0.0, d), 1.6) * vFondu * uOpacite;
+    gl_FragColor = vec4(uOr, a);
+  }
+`;
 
 const VERT_ETOILES = /* glsl */ `
   attribute float aTaille;
@@ -78,14 +112,20 @@ const FRAG_HALO = /* glsl */ `
   }
 `;
 
-const HeroHalo = ({ className = "" }: { className?: string }) => {
+type Props = {
+  className?: string;
+  /** Avancée du défilement dans le hero, de 0 à 1, écrite par ScrollTrigger. */
+  progres?: MutableRefObject<number>;
+};
+
+const HeroHalo = ({ className = "", progres }: Props) => {
   const hoteRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const hote = hoteRef.current;
     if (!hote) return;
 
-    // Pas de WebGL (vieux mobile, GPU bloqué) : on ne fait rien, la vidéo suffit.
+    // Pas de WebGL (vieux mobile, GPU bloqué) : on ne fait rien, le ciel en CSS suffit.
     const canvasTest = document.createElement("canvas");
     const supporte = !!(
       canvasTest.getContext("webgl2") || canvasTest.getContext("webgl")
@@ -130,7 +170,7 @@ const HeroHalo = ({ className = "" }: { className?: string }) => {
       positions[i * 3] = r * p * Math.cos(theta);
       positions[i * 3 + 1] = r * p * Math.sin(theta) * 0.6;
       positions[i * 3 + 2] = r * u;
-      tailles[i] = 0.9 + Math.random() * 2.6;
+      tailles[i] = 0.6 + Math.random() * 1.8;
       phases[i] = Math.random();
     }
 
@@ -171,19 +211,52 @@ const HeroHalo = ({ className = "" }: { className?: string }) => {
       },
     });
     const halo = new Mesh(geoHalo, matHalo);
-    halo.position.z = -14;
+    halo.position.set(0, 3, -14);
     scene.add(halo);
+
+    // --- poussière dorée ---
+    const posPoussiere = new Float32Array(NB_POUSSIERE * 3);
+    const taillesPoussiere = new Float32Array(NB_POUSSIERE);
+    const vitesses = new Float32Array(NB_POUSSIERE);
+    for (let i = 0; i < NB_POUSSIERE; i += 1) {
+      posPoussiere[i * 3] = (Math.random() - 0.5) * 34;
+      posPoussiere[i * 3 + 1] = (Math.random() - 0.5) * 24;
+      posPoussiere[i * 3 + 2] = (Math.random() - 0.5) * 16;
+      taillesPoussiere[i] = 0.4 + Math.random() * 1.1;
+      vitesses[i] = 0.25 + Math.random() * 0.7;
+    }
+    const geoPoussiere = new BufferGeometry();
+    geoPoussiere.setAttribute("position", new BufferAttribute(posPoussiere, 3));
+    geoPoussiere.setAttribute("aTaille", new BufferAttribute(taillesPoussiere, 1));
+    geoPoussiere.setAttribute("aVitesse", new BufferAttribute(vitesses, 1));
+    const matPoussiere = new ShaderMaterial({
+      vertexShader: VERT_POUSSIERE,
+      fragmentShader: FRAG_POUSSIERE,
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+      uniforms: {
+        uTemps: { value: 0 },
+        uRatio: { value: 1 },
+        uOr: { value: new Color(1.0, 0.74, 0.34) },
+        uOpacite: { value: 0.6 },
+      },
+    });
+    const poussiere = new Points(geoPoussiere, matPoussiere);
+    scene.add(poussiere);
 
     // --- dimensions ---
     const redimensionner = () => {
       const { clientWidth: w, clientHeight: h } = hote;
       if (!w || !h) return;
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      // Plafonné à 1,5 : au-delà, le gain se voit peu et coûte cher aux petites machines.
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
       renderer.setPixelRatio(ratio);
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       matEtoiles.uniforms.uRatio.value = ratio;
+      matPoussiere.uniforms.uRatio.value = ratio;
     };
     redimensionner();
     const ro = new ResizeObserver(redimensionner);
@@ -199,7 +272,7 @@ const HeroHalo = ({ className = "" }: { className?: string }) => {
     if (!sansMouvement) window.addEventListener("pointermove", onPointeur, { passive: true });
 
     // --- boucle, suspendue hors écran ou onglet caché ---
-    const horloge = new Clock();
+    const debut = performance.now();
     let brut = 0;
     let visible = true;
 
@@ -212,17 +285,22 @@ const HeroHalo = ({ className = "" }: { className?: string }) => {
     io.observe(hote);
 
     const rendre = () => {
-      const t = horloge.getElapsedTime();
+      const t = (performance.now() - debut) / 1000;
       matEtoiles.uniforms.uTemps.value = t;
       matHalo.uniforms.uTemps.value = t;
+      matPoussiere.uniforms.uTemps.value = t;
       if (!sansMouvement) {
+        const p = progres?.current ?? 0;
         etoiles.rotation.y = t * 0.016;
         etoiles.rotation.x = Math.sin(t * 0.05) * 0.05;
         pointeur.x += (cible.x - pointeur.x) * 0.045;
         pointeur.y += (cible.y - pointeur.y) * 0.045;
         camera.position.x = pointeur.x * 2.2;
         camera.position.y = -pointeur.y * 1.4;
-        camera.lookAt(0, 0, 0);
+        camera.position.z = 30 - p * AVANCEE_CAMERA;
+        camera.lookAt(0, 0, camera.position.z - 30);
+        matHalo.uniforms.uIntensite.value = 0.5 * (1 - p);
+        matPoussiere.uniforms.uOpacite.value = 0.6 * (1 - p * 0.8);
       }
       renderer.render(scene, camera);
     };
@@ -248,12 +326,14 @@ const HeroHalo = ({ className = "" }: { className?: string }) => {
       matEtoiles.dispose();
       geoHalo.dispose();
       matHalo.dispose();
+      geoPoussiere.dispose();
+      matPoussiere.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === hote) {
         hote.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [progres]);
 
   return <div ref={hoteRef} aria-hidden="true" className={className} />;
 };

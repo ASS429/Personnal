@@ -1,5 +1,4 @@
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import Chapitre from "@/components/Chapitre";
 import { Languages, Heart, Code2, GraduationCap, Dumbbell, Compass } from "lucide-react";
 
 const languages = [
@@ -15,35 +14,22 @@ const interests = [
   { name: "Découvertes", icon: Compass },
 ];
 
-const PersonalSection = () => {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-100px" });
-
-  return (
+const PersonalSection = () => (
     <section
       id="personal"
-      ref={ref}
       className="bg-bg py-28 md:py-40 px-6 overflow-hidden bg-[radial-gradient(ellipse_at_center,_rgba(255,255,255,0.02)_0%,_transparent_60%)]"
     >
       <div className="max-w-6xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7 }}
-          className="flex items-end justify-between mb-12 md:mb-16"
-        >
-          <h2 className="text-fluid-4 text-ink tracking-tight">
+        <Chapitre numero="06" titre="Personnel" />
+        <div className="mb-12 flex items-end justify-between md:mb-16">
+          <h2 data-split className="text-fluid-4 tracking-tight text-ink">
             Au-delà <span className="font-display italic text-accent">du code</span>
           </h2>
-          <p className="text-faint text-sm hidden md:block">Personnel</p>
-        </motion.div>
+          </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
           {/* Languages */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7, delay: 0.1 }}
+          <div data-reveal
             className="panel rounded-3xl p-8 md:p-10"
           >
             <div className="flex items-start justify-between mb-8">
@@ -54,28 +40,21 @@ const PersonalSection = () => {
             </div>
             <h3 className="text-ink text-fluid-2 mb-6 tracking-tight">Langues parlées</h3>
             <div className="flex flex-col gap-3">
-              {languages.map((l, i) => (
-                <motion.div
-                  key={l.name}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={inView ? { opacity: 1, x: 0 } : {}}
-                  transition={{ duration: 0.5, delay: 0.2 + i * 0.1 }}
+              {languages.map((l) => (
+                <div key={l.name} data-reveal
                   className="flex items-center justify-between py-2 border-b border-line last:border-0"
                 >
                   <span className="text-ink text-fluid-1">{l.name}</span>
                   <span className="text-muted text-sm tracking-wider uppercase">
                     {l.level}
                   </span>
-                </motion.div>
+                </div>
               ))}
             </div>
-          </motion.div>
+          </div>
 
           {/* Interests */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7, delay: 0.2 }}
+          <div data-reveal
             className="panel rounded-3xl p-8 md:p-10"
           >
             <div className="flex items-start justify-between mb-8">
@@ -86,27 +65,22 @@ const PersonalSection = () => {
             </div>
             <h3 className="text-ink text-fluid-2 mb-6 tracking-tight">Centres d'intérêt</h3>
             <div className="grid grid-cols-2 gap-3">
-              {interests.map((it, i) => {
+              {interests.map((it) => {
                 const Icon = it.icon;
                 return (
-                  <motion.div
-                    key={it.name}
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={inView ? { opacity: 1, scale: 1 } : {}}
-                    transition={{ duration: 0.5, delay: 0.3 + i * 0.1 }}
+                  <div key={it.name} data-reveal
                     className="panel rounded-2xl px-4 py-3 flex items-center gap-3"
                   >
                     <Icon size={18} className="text-muted" />
                     <span className="text-ink text-sm md:text-base">{it.name}</span>
-                  </motion.div>
+                  </div>
                 );
               })}
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>
-  );
-};
+);
 
 export default PersonalSection;

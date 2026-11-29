@@ -1,5 +1,4 @@
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import Chapitre from "@/components/Chapitre";
 
 const education = [
   {
@@ -24,44 +23,32 @@ const education = [
   },
 ];
 
-const EducationSection = () => {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-100px" });
+const EducationSection = () => (
+  <section id="education" className="overflow-hidden bg-bg px-6 py-24 md:py-36">
+    <div className="mx-auto max-w-5xl">
+      <Chapitre numero="05" titre="Formation" />
 
-  return (
-    <section id="education" ref={ref} className="bg-bg py-28 md:py-40 px-6 overflow-hidden">
-      <div className="max-w-5xl mx-auto">
-        <motion.h2
-          initial={{ opacity: 0, y: 40 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.1 }}
-          className="text-4xl md:text-6xl text-ink tracking-tight mb-12 md:mb-16"
-        >
-          Parcours <span className="font-display italic text-accent">académique</span>.
-        </motion.h2>
+      <h2 data-split className="mb-12 text-fluid-4 text-ink md:mb-16">
+        Parcours <span className="font-display italic text-accent">académique</span>.
+      </h2>
 
-        <div className="flex flex-col">
-          {education.map((e, i) => (
-            <motion.div
-              key={e.school + e.degree}
-              initial={{ opacity: 0, y: 30 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: 0.1 * (i + 1) }}
-              className="grid grid-cols-12 gap-4 py-6 md:py-8 border-t border-line last:border-b"
-            >
-              <p className="col-span-12 md:col-span-3 text-faint text-sm tracking-wider">
-                {e.dates}
-              </p>
-              <div className="col-span-12 md:col-span-9">
-                <h3 className="text-ink text-fluid-2 tracking-tight mb-1">{e.school}</h3>
-                <p className="text-muted text-sm md:text-base">{e.degree}</p>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+      <div>
+        {education.map((e) => (
+          <div key={e.school + e.degree} className="relative grid grid-cols-12 gap-4 py-6 md:py-8">
+            <span data-trait aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-line" />
+            <p data-reveal className="col-span-12 text-sm tracking-wider text-faint md:col-span-3">
+              {e.dates}
+            </p>
+            <div data-reveal className="col-span-12 md:col-span-9">
+              <h3 className="mb-1 text-fluid-2 tracking-tight text-ink">{e.school}</h3>
+              <p className="text-sm text-muted md:text-base">{e.degree}</p>
+            </div>
+          </div>
+        ))}
+        <span data-trait aria-hidden="true" className="block h-px bg-line" />
       </div>
-    </section>
-  );
-};
+    </div>
+  </section>
+);
 
 export default EducationSection;

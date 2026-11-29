@@ -30,6 +30,8 @@
     */
     --accent-onvideo: oklch(0.81 0.13 87);
     --accent-onvideo-ink: oklch(0.18 0.04 87);
+    /* Fond du hero, nocturne dans les deux thèmes. */
+    --nuit: oklch(0.13 0.03 237);
     --shadow: 0 1px 2px oklch(0.245 0.05 237 / 0.06), 0 8px 24px oklch(0.245 0.05 237 / 0.08);
 
     /* rythme typographique fluide, ratio ~1.28 */
@@ -180,6 +182,188 @@
     max-width: 68ch;
   }
 
+  /* ---------- Hero : nuit, nom géant, portrait détouré ---------- */
+
+  .hero-fond {
+    background: radial-gradient(
+      120% 85% at 50% 8%,
+      oklch(0.28 0.068 240) 0%,
+      oklch(0.17 0.042 237) 52%,
+      var(--nuit) 100%
+    );
+  }
+
+  /* Ciel sans WebGL : une étoile par motif, motifs de tailles premières pour casser la répétition. */
+  .etoiles-css {
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent),
+      radial-gradient(1px 1px at 68% 42%, oklch(0.95 0.02 237), transparent),
+      radial-gradient(2px 2px at 37% 77%, oklch(0.86 0.12 87 / 0.9), transparent),
+      radial-gradient(1px 1px at 84% 9%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 51% 58%, oklch(0.95 0.02 237), transparent),
+      radial-gradient(1px 1px at 23% 91%, #fff, transparent);
+    background-size: 211px 211px, 293px 293px, 389px 389px, 157px 157px, 331px 331px, 241px 241px;
+    opacity: 0.75;
+    -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 92%);
+    mask-image: linear-gradient(to bottom, #000 50%, transparent 92%);
+    animation: scintille 5s ease-in-out infinite alternate;
+  }
+
+  @keyframes scintille {
+    to {
+      opacity: 0.45;
+    }
+  }
+
+  .hero-nom {
+    font-size: clamp(6.5rem, 29vw, 24rem);
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+  }
+
+  @media (min-width: 1280px) {
+    .hero-nom {
+      font-size: min(22vw, 38svh);
+    }
+  }
+
+  /*
+    Dégradé posé lettre par lettre : sur le parent, il casserait dès qu'une
+    lettre bouge. Le texte détouré n'est peint que dans la boîte de la lettre :
+    la marge basse y fait entrer le jambage du « g ».
+  */
+  .nom-lettre {
+    padding-bottom: 0.3em;
+    background-image: linear-gradient(
+      180deg,
+      oklch(0.9 0.1 87) 0%,
+      oklch(0.8 0.13 82 / 0.75) 38%,
+      oklch(0.62 0.1 70 / 0) 80%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /*
+    Le bas du portrait se fond dans la nuit au lieu d'être coupé net. La marge
+    agrandit la zone du masque : sans elle, le halo doré du portrait était
+    coupé en rectangle aux bords de l'image.
+  */
+  .portrait {
+    --marge: 5rem;
+    padding: var(--marge) var(--marge) 0;
+    margin: calc(var(--marge) * -1) calc(var(--marge) * -1) 0;
+    -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 99%);
+    mask-image: linear-gradient(to bottom, #000 80%, transparent 99%);
+  }
+
+  .portrait img {
+    filter: drop-shadow(0 -6px 26px oklch(0.81 0.13 87 / 0.16)) contrast(1.04) saturate(0.95);
+  }
+
+  /*
+    Étalonnage : la photo a été prise de jour. Ombre bleue à gauche, lumière
+    dorée à droite, découpées à la silhouette, pour la poser dans la nuit.
+  */
+  .portrait-lumiere {
+    background: linear-gradient(
+      100deg,
+      oklch(0.22 0.07 250 / 0.6) 0%,
+      transparent 40%,
+      transparent 62%,
+      oklch(0.81 0.13 87 / 0.4) 100%
+    );
+    inset: var(--marge) var(--marge) 0;
+    -webkit-mask: var(--portrait) center / contain no-repeat;
+    mask: var(--portrait) center / contain no-repeat;
+    mix-blend-mode: soft-light;
+  }
+
+  /* Pénombre sous les deux colonnes de texte du grand écran, pour les détacher des étoiles. */
+  .hero-voile {
+    background:
+      radial-gradient(42% 50% at 10% 90%, oklch(0.13 0.03 237 / 0.8), transparent 72%),
+      radial-gradient(42% 55% at 90% 86%, oklch(0.13 0.03 237 / 0.8), transparent 72%);
+  }
+
+  .hero-titre {
+    font-size: clamp(2.3rem, 1.6rem + 3.4vw, 3.4rem);
+    line-height: 1.04;
+  }
+
+  @media (min-width: 1280px) {
+    .hero-titre {
+      font-size: clamp(2.6rem, 3.5vw, 4.2rem);
+    }
+  }
+
+  /* Sous 1280 px le texte chevauche le bas du portrait : un voile le rend lisible. */
+  .hero-texte {
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      oklch(0.13 0.03 237 / 0.82) 34%,
+      var(--nuit) 62%
+    );
+  }
+
+  @media (min-width: 1280px) {
+    .hero-texte {
+      background: none;
+    }
+  }
+
+  .hero-raccord {
+    background: linear-gradient(to bottom, var(--nuit), var(--bg));
+  }
+
+  /* Grain de pellicule, fixe : de la matière sans coût d'animation. */
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0.08;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- Bande défilante des compétences ---------- */
+
+  .bande {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  }
+
+  .bande-piste {
+    display: flex;
+    width: max-content;
+    animation: bande 60s linear infinite;
+  }
+
+  @keyframes bande {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* ---------- Cartes projet ---------- */
+
+  .carte-lueur {
+    background: radial-gradient(60% 70% at 50% 60%, var(--halo), transparent 70%);
+  }
+
+  .numero-contour {
+    color: transparent;
+    -webkit-text-stroke: 1px var(--border);
+  }
+
+  .contact-lueur {
+    background: radial-gradient(60% 50% at 50% 100%, var(--halo), transparent 70%);
+  }
+
   /* Carte projet inclinable : la perspective vit sur le parent. */
   .tilt-scene {
     perspective: 1100px;
@@ -208,5 +392,10 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  /* La règle ci-dessus figerait la bande au milieu d'un mot : on l'arrête au début. */
+  .bande-piste {
+    animation: none;
   }
 }

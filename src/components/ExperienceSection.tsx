@@ -1,5 +1,4 @@
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import Chapitre from "@/components/Chapitre";
 
 const PRESTATIONS = [
   {
@@ -20,76 +19,52 @@ const PRESTATIONS = [
   },
 ];
 
-const ExperienceSection = () => {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-100px" });
+const ExperienceSection = () => (
+  <section id="experience" className="overflow-hidden bg-bg px-6 py-24 md:py-36">
+    <div className="mx-auto max-w-5xl">
+      <Chapitre numero="03" titre="Expérience" />
 
-  return (
-    <section id="experience" ref={ref} className="overflow-hidden bg-bg px-6 py-24 md:py-36">
-      <div className="mx-auto max-w-5xl">
-        <motion.h2
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.1 }}
-          className="mb-5 text-fluid-4 text-ink"
-        >
-          Développeur web <span className="font-display italic text-accent">freelance</span>.
-        </motion.h2>
+      <h2 data-split className="mb-5 text-fluid-4 text-ink">
+        Développeur web <span className="font-display italic text-accent">freelance</span>.
+      </h2>
 
-        <motion.p
-          initial={{ opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.18 }}
-          className="mb-12 max-w-measure text-fluid-1 leading-relaxed text-muted md:mb-16"
-        >
-          Deux prestations livrées pour des clients réels, menées en parallèle du Master MIAGE,
-          de la prise de besoin jusqu'à la mise en ligne.
-        </motion.p>
+      <p data-reveal className="mb-12 max-w-measure text-fluid-1 leading-relaxed text-muted md:mb-16">
+        Deux prestations livrées pour des clients réels, menées en parallèle du Master MIAGE, de la
+        prise de besoin jusqu'à la mise en ligne.
+      </p>
 
-        <div>
-          {PRESTATIONS.map((p, i) => (
-            <motion.article
-              key={p.client}
-              initial={{ opacity: 0, y: 28 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.7, delay: 0.28 + i * 0.12 }}
-              className="grid grid-cols-12 gap-x-4 gap-y-2 border-t border-line py-7 last:border-b md:py-9"
-            >
-              <p className="col-span-12 text-fluid--1 font-medium text-faint md:col-span-3">
-                {p.periode}
-              </p>
-              <div className="col-span-12 md:col-span-9">
-                <h3 className="text-fluid-2 text-ink">{p.client}</h3>
-                <p className="mb-3 text-fluid--1 font-medium text-accent">{p.secteur}</p>
-                <p className="max-w-measure text-fluid-0 leading-relaxed text-muted">
-                  {p.description}
-                </p>
-                <a
-                  href={p.lien}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 inline-flex min-h-11 items-center text-fluid--1 font-medium text-muted underline decoration-line underline-offset-4 transition-colors hover:text-ink"
-                >
-                  {p.lien.replace(/^https?:\/\//, "").replace(/\/$/, "")}
-                </a>
-              </div>
-            </motion.article>
-          ))}
-        </div>
-
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, delay: 0.52 }}
-          className="mt-10 max-w-measure text-fluid-0 leading-relaxed text-muted"
-        >
-          À côté de ces prestations, je développe mes propres produits : Campus Crush, mon SaaS ;
-          SamaCommerce, issu de mon mémoire de Master et appelé à devenir un SaaS ; SamayTontines.
-          Je mène aussi PasseTemps en binôme avec un juriste.
-        </motion.p>
+      <div>
+        {PRESTATIONS.map((p) => (
+          <article key={p.client} className="relative grid grid-cols-12 gap-x-4 gap-y-2 py-7 md:py-9">
+            <span data-trait aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-line" />
+            <p data-reveal className="col-span-12 text-fluid--1 font-medium text-faint md:col-span-3">
+              {p.periode}
+            </p>
+            <div data-reveal className="col-span-12 md:col-span-9">
+              <h3 className="text-fluid-2 text-ink">{p.client}</h3>
+              <p className="mb-3 text-fluid--1 font-medium text-accent">{p.secteur}</p>
+              <p className="max-w-measure text-fluid-0 leading-relaxed text-muted">{p.description}</p>
+              <a
+                href={p.lien}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex min-h-11 items-center text-fluid--1 font-medium text-muted underline decoration-line underline-offset-4 transition-colors hover:text-ink"
+              >
+                {p.lien.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+              </a>
+            </div>
+          </article>
+        ))}
+        <span data-trait aria-hidden="true" className="block h-px bg-line" />
       </div>
-    </section>
-  );
-};
+
+      <p data-reveal className="mt-10 max-w-measure text-fluid-0 leading-relaxed text-muted">
+        À côté de ces prestations, je développe mes propres produits : Campus Crush, mon SaaS ;
+        SamaCommerce, issu de mon mémoire de Master et appelé à devenir un SaaS ; SamayTontines. Je
+        mène aussi PasseTemps en binôme avec un juriste.
+      </p>
+    </div>
+  </section>
+);
 
 export default ExperienceSection;

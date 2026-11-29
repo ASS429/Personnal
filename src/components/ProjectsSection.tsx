@@ -1,19 +1,14 @@
-import {
-  motion,
-  useInView,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-} from "framer-motion";
-import { useRef, type PointerEvent, type ReactNode } from "react";
+import { useMotionValue, useReducedMotion, useSpring, useTransform, motion } from "framer-motion";
+import { useRef, type FocusEvent, type PointerEvent, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 import actIcon from "@/assets/act-icon.webp";
 import passetempsIcon from "@/assets/passetemps-icon.webp";
 import samacommerceIcon from "@/assets/samacommerce-icon.webp";
 import lartiskaIcon from "@/assets/lartiska.webp";
-import campusCrushIcon from "@/assets/campus-crush-icon.webp";
+import campusCrushLogo from "@/assets/campus-crush-logo.svg";
 import samaytontinesIcon from "@/assets/samaytontines-icon.webp";
+import Chapitre from "@/components/Chapitre";
+import { AVEC_MOUVEMENT, ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
 
 type Projet = {
   tag: string;
@@ -24,22 +19,23 @@ type Projet = {
   /** null : pas de lien public, la démo se demande par WhatsApp ou e-mail. */
   url: string | null;
   icon: string;
+  phare?: boolean;
 };
 
 const WHATSAPP = "221781571009";
 const EMAIL = "sanarfang429@gmail.com";
 
-const PHARE: Projet = {
-  tag: "Tourisme",
-  title: "Africa Connection Tours",
-  role: "Prestation pour l'agence",
-  description:
-    "Site multilingue et back-office d'un tour-opérateur dakarois actif depuis 1996 : circuits, excursions et devis sur-mesure au Sénégal et en Afrique de l'Ouest. Livré dans les délais, en production sur son propre domaine.",
-  url: "https://act-senegal.com",
-  icon: actIcon,
-};
-
-const AUTRES: Projet[] = [
+const PROJETS: Projet[] = [
+  {
+    tag: "Tourisme",
+    title: "Africa Connection Tours",
+    role: "Prestation pour l'agence",
+    description:
+      "Site multilingue et back-office d'un tour-opérateur dakarois actif depuis 1996 : circuits, excursions et devis sur-mesure au Sénégal et en Afrique de l'Ouest. Livré dans les délais, en production sur son propre domaine.",
+    url: "https://act-senegal.com",
+    icon: actIcon,
+    phare: true,
+  },
   {
     tag: "Réservation",
     title: "PasseTemps",
@@ -74,7 +70,7 @@ const AUTRES: Projet[] = [
     description:
       "Application de rencontres réservée aux étudiants vérifiés par leur campus : un crush anonyme n'est révélé que s'il est réciproque, puis la conversation continue en temps réel.",
     url: "https://campus-crush.sn",
-    icon: campusCrushIcon,
+    icon: campusCrushLogo,
   },
   {
     tag: "Fintech",
@@ -88,7 +84,7 @@ const AUTRES: Projet[] = [
 ];
 
 /** Inclinaison au pointeur. Le ressort évite le suivi trop sec du curseur. */
-function useTilt(amplitude = 7) {
+function useTilt(amplitude = 6) {
   const sansMouvement = useReducedMotion();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -111,32 +107,26 @@ function useTilt(amplitude = 7) {
   return { rotateX, rotateY, onPointerMove, onPointerLeave, sansMouvement };
 }
 
-type CarteProps = {
-  projet: Projet;
-  delai: number;
-  vue: boolean;
-  className?: string;
-  children: ReactNode;
-};
-
-const Carte = ({ projet, delai, vue, className = "", children }: CarteProps) => {
+const Carte = ({ projet, children }: { projet: Projet; children: ReactNode }) => {
   const { rotateX, rotateY, onPointerMove, onPointerLeave, sansMouvement } = useTilt();
   const lien = Boolean(projet.url);
   const Element = lien ? motion.a : motion.div;
 
   return (
-    <div className={`tilt-scene ${className}`}>
+    // Hauteur fixée sur l'écran en mode horizontal : sous la barre de navigation, jamais rognée.
+    <div
+      data-carte
+      data-reveal
+      className="tilt-scene shrink-0 lg:h-[min(36rem,calc(100svh-9rem))] lg:w-[min(30rem,36vw)]"
+    >
       <Element
         {...(lien
           ? { href: projet.url as string, target: "_blank", rel: "noopener noreferrer" }
           : {})}
         onPointerMove={onPointerMove}
         onPointerLeave={onPointerLeave}
-        initial={sansMouvement ? false : { opacity: 0, y: 34 }}
-        animate={vue ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1], delay: delai }}
         style={sansMouvement ? undefined : { rotateX, rotateY }}
-        className={`tilt-card panel flex h-full flex-col justify-between rounded-3xl transition-shadow duration-500 ${
+        className={`tilt-card panel group flex h-full flex-col overflow-hidden rounded-3xl transition-shadow duration-500 ${
           lien ? "hover:shadow-lg" : "cursor-default"
         }`}
       >
@@ -185,85 +175,115 @@ const Pied = ({ projet }: { projet: Projet }) => {
 };
 
 const ProjectsSection = () => {
-  const ref = useRef(null);
-  const vue = useInView(ref, { once: true, margin: "-100px" });
+  const racine = useRef<HTMLElement>(null);
+  const piste = useRef<HTMLDivElement>(null);
+  const defilement = useRef<ScrollTrigger | null>(null);
+
+  // Grand écran : la section se fige et la piste glisse à l'horizontale au fil du défilement.
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(`(min-width: 1024px) and ${AVEC_MOUVEMENT}`, () => {
+        const el = piste.current;
+        if (!el) return;
+        const course = () => el.scrollWidth - window.innerWidth;
+        const tween = gsap.to(el, {
+          x: () => -course(),
+          ease: "none",
+          scrollTrigger: {
+            trigger: racine.current,
+            start: "top top",
+            end: () => `+=${course()}`,
+            pin: true,
+            scrub: 0.8,
+            invalidateOnRefresh: true,
+          },
+        });
+        defilement.current = tween.scrollTrigger ?? null;
+        return () => {
+          defilement.current = null;
+        };
+      });
+    },
+    { scope: racine },
+  );
+
+  // Au clavier, une carte hors champ doit venir à l'écran : on fait défiler la page jusqu'à elle.
+  const onFocus = (e: FocusEvent<HTMLDivElement>) => {
+    const st = defilement.current;
+    const el = piste.current;
+    const carte = (e.target as HTMLElement).closest<HTMLElement>("[data-carte]");
+    if (!st || !el || !carte) return;
+    const course = el.scrollWidth - window.innerWidth;
+    const cible = Math.min(course, Math.max(0, carte.offsetLeft - window.innerWidth * 0.12));
+    window.scrollTo({ top: st.start + (cible / course) * (st.end - st.start), behavior: "auto" });
+  };
 
   return (
-    <section id="projects" ref={ref} className="bg-bg px-6 py-24 md:py-36">
-      <div className="mx-auto max-w-6xl">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={vue ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className="mb-12 flex items-end justify-between gap-6 md:mb-16"
-        >
-          <h2 className="text-fluid-4 text-ink">
+    <section id="projects" ref={racine} className="relative bg-bg lg:h-[100svh] lg:[overflow:clip]">
+      <div
+        ref={piste}
+        onFocus={onFocus}
+        className="flex flex-col gap-6 px-6 py-24 md:gap-8 md:py-36 lg:h-full lg:w-max lg:flex-row lg:items-center lg:gap-8 lg:px-[6vw] lg:pb-0 lg:pt-16"
+      >
+        <header className="shrink-0 lg:w-[min(30rem,34vw)] lg:pr-8">
+          <Chapitre numero="04" titre="Projets" />
+          <h2 data-split className="text-fluid-5 leading-[1.02] text-ink">
             Projets <span className="font-display italic text-accent">sélectionnés</span>
           </h2>
-          <p className="hidden text-fluid--1 text-muted md:block">Cinq en ligne, un sur demande</p>
-        </motion.div>
+          <p data-reveal className="mt-6 max-w-[36ch] text-fluid-0 leading-relaxed text-muted">
+            Des prestations pour des clients, mon SaaS, un mémoire et des projets personnels. Cinq en
+            ligne, un sur demande.
+          </p>
+          <p data-reveal className="mt-10 hidden items-center gap-3 text-fluid--1 text-faint lg:flex">
+            <span aria-hidden="true" className="h-px w-10 bg-line" />
+            Continuez à défiler
+          </p>
+        </header>
 
-        {/* Le projet phare occupe toute la largeur : il ne se compare pas aux autres. */}
-        <Carte projet={PHARE} delai={0.1} vue={vue} className="mb-6 md:mb-8">
-          <div className="flex flex-col gap-7 p-8 md:flex-row md:items-center md:gap-10 md:p-11">
-            <img
-              src={PHARE.icon}
-              alt="Logo d'Africa Connection Tours"
-              className="h-20 w-20 shrink-0 rounded-2xl object-cover md:h-28 md:w-28"
-              loading="lazy"
-              width={512}
-              height={512}
-            />
-            <div className="min-w-0 flex-1">
-              <div className="mb-3 flex flex-wrap items-center gap-3">
-                <span className="text-fluid--1 font-semibold text-accent">{PHARE.tag}</span>
-                <span className="rounded-full border border-accent px-2.5 py-0.5 text-fluid--1 font-semibold text-accent">
+        {PROJETS.map((p, i) => (
+          <Carte key={p.title} projet={p}>
+            <div className="relative grid aspect-[16/10] place-items-center overflow-hidden border-b border-line bg-raised lg:aspect-auto lg:min-h-0 lg:flex-1">
+              <div aria-hidden="true" className="carte-lueur absolute inset-0" />
+              <span
+                aria-hidden="true"
+                className="numero-contour absolute left-6 top-4 font-display text-fluid-4 font-semibold leading-none"
+              >
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              {p.phare && (
+                <span className="absolute right-5 top-5 rounded-full border border-accent px-2.5 py-0.5 text-fluid--1 font-semibold text-accent">
                   Projet phare
                 </span>
-              </div>
-              <h3 className="mb-1.5 text-fluid-3 text-ink">{PHARE.title}</h3>
-              <p className="mb-3 text-fluid--1 font-medium text-faint">{PHARE.role}</p>
-              <p className="max-w-measure text-fluid-0 leading-relaxed text-muted">
-                {PHARE.description}
-              </p>
-              <Pied projet={PHARE} />
+              )}
+              <img
+                src={p.icon}
+                alt={`Logo de ${p.title}`}
+                className="relative h-24 w-24 rounded-3xl object-cover shadow-[var(--shadow)] transition-transform duration-700 ease-out-quint group-hover:scale-110 md:h-28 md:w-28"
+                loading="lazy"
+                width={512}
+                height={512}
+              />
             </div>
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-accent text-accent-ink transition-transform duration-500 ease-out-quint md:self-start">
-              <ArrowUpRight size={20} />
-            </span>
-          </div>
-        </Carte>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8">
-          {AUTRES.map((p, i) => (
-            <Carte key={p.title} projet={p} delai={0.16 + i * 0.08} vue={vue}>
-              <div className="flex h-full flex-col justify-between p-8 md:p-9">
-                <div>
-                  <div className="mb-6 flex items-start justify-between gap-4">
-                    <img
-                      src={p.icon}
-                      alt={`Logo de ${p.title}`}
-                      className="h-14 w-14 rounded-2xl object-cover"
-                      loading="lazy"
-                      width={512}
-                      height={512}
-                    />
-                    {p.url && (
-                      <span className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted">
-                        <ArrowUpRight size={16} />
-                      </span>
-                    )}
-                  </div>
-                  <p className="mb-2 text-fluid--1 font-semibold text-accent">{p.tag}</p>
-                  <h3 className="mb-1.5 text-fluid-2 text-ink">{p.title}</h3>
-                  <p className="mb-3 text-fluid--1 font-medium text-faint">{p.role}</p>
-                  <p className="text-fluid--1 leading-relaxed text-muted">{p.description}</p>
+            <div className="flex flex-1 flex-col justify-between p-7 md:p-8 lg:flex-none">
+              <div>
+                <div className="mb-3 flex items-center justify-between gap-4">
+                  <p className="text-fluid--1 font-semibold text-accent">{p.tag}</p>
+                  {p.url && (
+                    <span className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted transition-colors duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-accent-ink">
+                      <ArrowUpRight size={16} />
+                    </span>
+                  )}
                 </div>
-                <Pied projet={p} />
+                <h3 className="mb-1.5 text-fluid-2 text-ink">{p.title}</h3>
+                <p className="mb-3 text-fluid--1 font-medium text-faint">{p.role}</p>
+                <p className="text-fluid--1 leading-relaxed text-muted">{p.description}</p>
               </div>
-            </Carte>
-          ))}
-        </div>
+              <Pied projet={p} />
+            </div>
+          </Carte>
+        ))}
       </div>
     </section>
   );
