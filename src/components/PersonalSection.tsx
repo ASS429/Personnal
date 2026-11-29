@@ -31,7 +31,7 @@ const PersonalSection = () => (
             <div data-pop className="panel rounded-2xl p-3">
               <Languages size={22} className="text-ink" />
             </div>
-            <p className="text-xs uppercase tracking-widest text-faint">Langues</p>
+            <p className="text-[0.72rem] font-semibold uppercase tracking-widest text-faint">Langues</p>
           </div>
           <h3 className="mb-6 text-fluid-2 tracking-tight text-ink">Langues parlées</h3>
           <div className="flex flex-col gap-3">
@@ -50,7 +50,7 @@ const PersonalSection = () => (
                       />
                     ))}
                   </span>
-                  <span className="text-sm uppercase tracking-wider text-muted">{l.level}</span>
+                  <span className="text-[0.8rem] font-semibold uppercase tracking-wider text-muted">{l.level}</span>
                 </span>
               </div>
             ))}
@@ -62,7 +62,7 @@ const PersonalSection = () => (
             <div data-pop className="panel rounded-2xl p-3">
               <Heart size={22} className="text-ink" />
             </div>
-            <p className="text-xs uppercase tracking-widest text-faint">Passions</p>
+            <p className="text-[0.72rem] font-semibold uppercase tracking-widest text-faint">Passions</p>
           </div>
           <h3 className="mb-6 text-fluid-2 tracking-tight text-ink">Centres d'intérêt</h3>
           <div data-cascade className="grid grid-cols-2 gap-3">
@@ -71,7 +71,7 @@ const PersonalSection = () => (
               return (
                 <div key={it.name} className="interet panel flex items-center gap-3 rounded-2xl px-4 py-3">
                   <Icon size={18} className="interet-icone text-muted" />
-                  <span className="text-sm text-ink md:text-base">{it.name}</span>
+                  <span className="text-sm font-medium text-ink md:text-base">{it.name}</span>
                 </div>
               );
             })}

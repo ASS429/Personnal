@@ -1,4 +1,5 @@
-import { ArrowUp, ArrowUpRight, FileText, Mail } from "lucide-react";
+import { ArrowUp, ArrowUpRight, FileText } from "lucide-react";
+import GmailIcon from "@/components/GmailIcon";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 
 const EMAIL = "sanarfang429@gmail.com";
@@ -31,22 +32,22 @@ const ContactSection = () => (
           data-magnetique
           className="faisceau flex items-center gap-3 rounded-full py-2 pl-6 pr-2 shadow-[var(--shadow)]"
         >
-          <Mail size={18} className="text-muted" />
-          <span className="text-sm text-ink md:text-base">{EMAIL}</span>
+          <GmailIcon size={20} />
+          <span className="text-sm font-medium text-ink md:text-base">{EMAIL}</span>
           <span className="rounded-full bg-accent p-2.5 text-accent-ink">
             <ArrowUpRight size={16} />
           </span>
         </a>
       </div>
 
-      <div data-reveal className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+      <div data-reveal className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
         <a
           href="https://wa.me/221781571009"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center gap-2 text-fluid--1 font-medium text-muted transition-colors hover:text-ink"
+          className="btn-whatsapp inline-flex min-h-11 items-center gap-2.5 rounded-full px-5 text-fluid--1 font-semibold"
         >
-          <WhatsAppIcon size={16} /> WhatsApp
+          <WhatsAppIcon size={18} /> Écrire sur WhatsApp
         </a>
         <a
           href="/cv"

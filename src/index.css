@@ -17,8 +17,8 @@
     --raised: oklch(0.91 0.018 237);
     --border: oklch(0.86 0.022 237);
     --ink: oklch(0.245 0.05 237);
-    --muted: oklch(0.455 0.038 237);
-    --faint: oklch(0.57 0.032 237);
+    --muted: oklch(0.39 0.042 237);
+    --faint: oklch(0.49 0.036 237);
     --accent: oklch(0.53 0.125 87);
     --accent-ink: oklch(0.99 0.01 87);
     /* Or clair et léger : l'or foncé du texte, étalé en lueur, virait au beige gris sur ce fond froid. */
@@ -118,7 +118,7 @@
     line-height: 1.6;
     font-synthesis-weight: none;
     text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
+    /* Lissage fin réservé au thème sombre (plus bas) : sur fond clair il amincit les lettres. */
   }
 
   /* Le texte clair sur fond sombre a besoin d'un interlignage plus généreux. */
@@ -697,4 +697,65 @@
 /* Pastille de la section en cours : `bg-accent/15` ne marche pas, l'accent étant une variable CSS. */
 .nav-pastille {
   background: color-mix(in oklab, var(--accent) 16%, transparent);
+}
+
+/* Texte clair sur fond sombre : le lissage fin évite l'effet gras baveux. Sur fond clair, on garde le rendu normal, plus épais. */
+:root[data-theme="dark"] body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* La nuit du hero reste sombre dans les deux thèmes : même lissage. */
+.hero {
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+  Boutons de marque. Vert WhatsApp avec texte vert très foncé, comme sur
+  whatsapp.com : du blanc sur ce vert ne passe pas le contraste minimal de
+  lecture. Gmail : fond blanc et logo multicolore, dans les deux thèmes.
+*/
+.btn-whatsapp {
+  background: #25d366;
+  color: #052e16;
+  transition:
+    background-color 0.3s,
+    transform 0.3s var(--ease-out-quint);
+}
+
+.btn-whatsapp:hover {
+  background: #3ee07a;
+}
+
+.btn-gmail {
+  background: #fff;
+  color: #1f1f1f;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.08),
+    0 4px 14px rgb(0 0 0 / 0.08);
+  transition:
+    box-shadow 0.3s,
+    transform 0.3s var(--ease-out-quint);
+}
+
+.btn-gmail:hover {
+  box-shadow:
+    0 0 0 1px rgb(234 67 53 / 0.45),
+    0 6px 18px rgb(0 0 0 / 0.12);
+}
+
+/* Portrait en relief (WebGL) : posé exactement sur l'image d'origine, mêmes filtres. */
+.portrait-relief {
+  top: var(--marge);
+  left: var(--marge);
+  width: calc(100% - 2 * var(--marge));
+  height: calc(100% - var(--marge));
+  filter: drop-shadow(0 -6px 26px oklch(0.81 0.13 87 / 0.16)) contrast(1.04) saturate(0.95);
 }

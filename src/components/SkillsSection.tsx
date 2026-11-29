@@ -77,15 +77,15 @@ const SkillsSection = () => (
                 <div data-pop className="panel rounded-2xl p-3">
                   <Icon size={22} className="text-ink" />
                 </div>
-                <p className="text-xs uppercase tracking-widest text-faint">{s.tag}</p>
+                <p className="text-[0.72rem] font-semibold uppercase tracking-widest text-faint">{s.tag}</p>
               </div>
               <h3 className="mb-3 text-fluid-2 tracking-tight text-ink">{s.title}</h3>
-              <p className="mb-5 text-sm leading-relaxed text-muted">{s.description}</p>
+              <p className="mb-5 text-[0.98rem] leading-relaxed text-muted">{s.description}</p>
               <div data-cascade className="flex flex-wrap gap-2">
                 {s.tags.map((t) => (
                   <span
                     key={t}
-                    className="rounded-full border border-line px-3 py-1 text-xs tracking-wide text-muted"
+                    className="rounded-full border border-line px-3 py-1 text-[0.8rem] font-medium text-muted"
                   >
                     {t}
                   </span>

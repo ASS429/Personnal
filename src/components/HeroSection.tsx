@@ -1,6 +1,9 @@
-import { Suspense, lazy, useRef, useState, type CSSProperties } from "react";
-import { ArrowRight, FileText, Mail } from "lucide-react";
+import { Suspense, lazy, useCallback, useRef, useState, type CSSProperties } from "react";
+import { ArrowRight, FileText } from "lucide-react";
+import GmailIcon from "@/components/GmailIcon";
+import PortraitRelief from "@/components/PortraitRelief";
 import portrait from "@/assets/arfang-detoure.webp";
+import profondeur from "@/assets/arfang-profondeur.webp";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { AVEC_MOUVEMENT, ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
 
@@ -23,6 +26,8 @@ const HeroSection = () => {
   const racine = useRef<HTMLElement>(null);
   const progres = useRef(0);
   const [avec3d] = useState(veut3d);
+  const [relief, setRelief] = useState(false);
+  const afficherRelief = useCallback(() => setRelief(true), []);
 
   useGSAP(
     () => {
@@ -126,8 +131,18 @@ const HeroSection = () => {
                 width={777}
                 height={1400}
                 fetchPriority="high"
+                // Reste en place (taille, texte alternatif) mais s'efface quand le relief est dessiné.
+                style={relief ? { opacity: 0 } : undefined}
                 className="h-[56svh] w-auto md:h-[62svh] xl:h-[86svh]"
               />
+              {avec3d && (
+                <PortraitRelief
+                  image={portrait}
+                  profondeur={profondeur}
+                  onPret={afficherRelief}
+                  className="portrait-relief absolute"
+                />
+              )}
               <div aria-hidden="true" className="portrait-lumiere absolute" />
             </div>
           </div>
@@ -193,19 +208,18 @@ const HeroSection = () => {
 
               <a
                 href="mailto:sanarfang429@gmail.com"
-                className="panel-onvideo flex items-center gap-2 rounded-full px-5 py-3 text-fluid--1 font-medium transition-colors duration-300 hover:bg-white/10"
+                className="btn-gmail flex items-center gap-2.5 rounded-full px-5 py-3 text-fluid--1 font-semibold"
               >
-                <Mail size={15} /> Me contacter
+                <GmailIcon size={18} /> Me contacter
               </a>
 
               <a
                 href="https://wa.me/221781571009"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="panel-onvideo grid h-11 w-11 place-items-center rounded-full transition-colors duration-300 hover:bg-white/10"
-                aria-label="Écrire sur WhatsApp"
+                className="btn-whatsapp flex items-center gap-2.5 rounded-full px-5 py-3 text-fluid--1 font-semibold"
               >
-                <WhatsAppIcon size={17} />
+                <WhatsAppIcon size={18} /> WhatsApp
               </a>
             </div>
           </div>

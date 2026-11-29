@@ -8,6 +8,8 @@ import lartiskaIcon from "@/assets/lartiska.webp";
 import campusCrushLogo from "@/assets/campus-crush-logo.svg";
 import samaytontinesIcon from "@/assets/samaytontines-icon.webp";
 import Chapitre from "@/components/Chapitre";
+import GmailIcon from "@/components/GmailIcon";
+import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { AVEC_MOUVEMENT, ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
 
 type Projet = {
@@ -138,12 +140,12 @@ const Carte = ({ projet, children }: { projet: Projet; children: ReactNode }) =>
 };
 
 const lienContact =
-  "inline-flex min-h-11 items-center text-fluid--1 font-medium text-ink underline decoration-line underline-offset-4 transition-colors hover:text-accent";
+  "inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-fluid--1 font-semibold";
 
 const Pied = ({ projet }: { projet: Projet }) => {
   if (projet.url) {
     return (
-      <p className="mt-6 truncate text-fluid--1 text-faint">
+      <p className="mt-6 truncate text-fluid--1 font-medium text-faint">
         {projet.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}
       </p>
     );
@@ -154,21 +156,21 @@ const Pied = ({ projet }: { projet: Projet }) => {
   const message = `Bonjour Arfang, j'aimerais voir une démo de ${projet.title}.`;
   return (
     <div className="mt-6">
-      <p className="text-fluid--1 text-faint">Démo sur demande</p>
-      <div className="flex flex-wrap gap-x-5">
+      <p className="mb-2 text-fluid--1 font-medium text-faint">Démo sur demande</p>
+      <div className="flex flex-wrap gap-2">
         <a
           href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className={lienContact}
+          className={`btn-whatsapp ${lienContact}`}
         >
-          Par WhatsApp
+          <WhatsAppIcon size={15} /> WhatsApp
         </a>
         <a
           href={`mailto:${EMAIL}?subject=${encodeURIComponent(`Démo de ${projet.title}`)}&body=${encodeURIComponent(message)}`}
-          className={lienContact}
+          className={`btn-gmail ${lienContact}`}
         >
-          Par e-mail
+          <GmailIcon size={16} /> Gmail
         </a>
       </div>
     </div>
@@ -345,7 +347,7 @@ const ProjectsSection = () => {
                 </div>
                 <h3 className="mb-1.5 text-fluid-2 text-ink">{p.title}</h3>
                 <p className="mb-3 text-fluid--1 font-medium text-faint">{p.role}</p>
-                <p className="text-fluid--1 leading-relaxed text-muted">{p.description}</p>
+                <p className="text-[0.93rem] leading-relaxed text-muted">{p.description}</p>
               </div>
               <Pied projet={p} />
             </div>

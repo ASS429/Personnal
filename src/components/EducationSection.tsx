@@ -41,12 +41,12 @@ const EducationSection = () => (
           <div key={e.school + e.degree} className="relative grid grid-cols-12 gap-4 py-6 md:py-8">
             <span data-frise-point aria-hidden="true" className="frise-point -left-7 top-8 md:-left-10 md:top-10" />
             <span data-trait aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-line" />
-            <p data-reveal className="col-span-12 text-sm tracking-wider text-faint md:col-span-3">
+            <p data-reveal className="col-span-12 text-sm font-medium tracking-wider text-faint md:col-span-3">
               {e.dates}
             </p>
             <div data-reveal className="col-span-12 md:col-span-9">
               <h3 className="mb-1 text-fluid-2 tracking-tight text-ink">{e.school}</h3>
-              <p className="text-sm text-muted md:text-base">{e.degree}</p>
+              <p className="text-fluid-0 text-muted">{e.degree}</p>
             </div>
           </div>
         ))}
