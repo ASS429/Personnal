@@ -1,10 +1,11 @@
 import Chapitre from "@/components/Chapitre";
 import { Languages, Heart, Code2, GraduationCap, Dumbbell, Compass } from "lucide-react";
 
+// points : repère visuel sur 5, aligné sur le libellé (Excellent = 5, Avancé = 4).
 const languages = [
-  { name: "Français", level: "Excellent" },
-  { name: "Anglais", level: "Avancé" },
-  { name: "Wolof", level: "Excellent" },
+  { name: "Français", level: "Excellent", points: 5 },
+  { name: "Anglais", level: "Avancé", points: 4 },
+  { name: "Wolof", level: "Excellent", points: 5 },
 ];
 
 const interests = [
@@ -15,72 +16,70 @@ const interests = [
 ];
 
 const PersonalSection = () => (
-    <section
-      id="personal"
-      className="section-alt relative isolate overflow-hidden px-6 py-28 md:py-40"
-    >
-      <div className="max-w-6xl mx-auto">
-        <Chapitre numero="06" titre="Personnel" />
-        <div className="mb-12 flex items-end justify-between md:mb-16">
-          <h2 data-split className="text-fluid-4 tracking-tight text-ink">
-            Au-delà <span className="font-display italic text-accent">du code</span>
-          </h2>
-          </div>
+  <section id="personal" className="relative isolate overflow-hidden px-6 py-28 md:py-40">
+    {/* Le fond de la section arrive comme une carte qui s'élargit jusqu'aux bords. */}
+    <div aria-hidden="true" data-rideau className="rideau absolute inset-0 -z-20" />
+    <div className="mx-auto max-w-6xl">
+      <Chapitre numero="06" titre="Personnel" />
+      <h2 data-split="lettres" className="mb-12 text-fluid-4 tracking-tight text-ink md:mb-16">
+        Au-delà <span className="font-display italic text-accent">du code</span>
+      </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-          {/* Languages */}
-          <div data-reveal-carte
-            className="panel rounded-3xl p-8 md:p-10"
-          >
-            <div className="flex items-start justify-between mb-8">
-              <div className="panel rounded-2xl p-3">
-                <Languages size={22} className="text-ink" />
-              </div>
-              <p className="text-faint text-xs tracking-widest uppercase">Langues</p>
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
+        <div data-reveal-carte data-lumiere className="panel rounded-3xl p-8 md:p-10">
+          <div className="mb-8 flex items-start justify-between">
+            <div data-pop className="panel rounded-2xl p-3">
+              <Languages size={22} className="text-ink" />
             </div>
-            <h3 className="text-ink text-fluid-2 mb-6 tracking-tight">Langues parlées</h3>
-            <div className="flex flex-col gap-3">
-              {languages.map((l) => (
-                <div key={l.name} data-reveal
-                  className="flex items-center justify-between py-2 border-b border-line last:border-0"
-                >
-                  <span className="text-ink text-fluid-1">{l.name}</span>
-                  <span className="text-muted text-sm tracking-wider uppercase">
-                    {l.level}
+            <p className="text-xs uppercase tracking-widest text-faint">Langues</p>
+          </div>
+          <h3 className="mb-6 text-fluid-2 tracking-tight text-ink">Langues parlées</h3>
+          <div className="flex flex-col gap-3">
+            {languages.map((l) => (
+              <div
+                key={l.name}
+                className="flex items-center justify-between gap-4 border-b border-line py-2 last:border-0"
+              >
+                <span className="text-fluid-1 text-ink">{l.name}</span>
+                <span className="flex items-center gap-4">
+                  <span data-cascade aria-hidden="true" className="flex gap-1.5">
+                    {Array.from({ length: 5 }, (_, k) => (
+                      <span
+                        key={k}
+                        className={`h-2 w-2 rounded-full ${k < l.points ? "bg-accent" : "bg-line"}`}
+                      />
+                    ))}
                   </span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Interests */}
-          <div data-reveal-carte
-            className="panel rounded-3xl p-8 md:p-10"
-          >
-            <div className="flex items-start justify-between mb-8">
-              <div className="panel rounded-2xl p-3">
-                <Heart size={22} className="text-ink" />
+                  <span className="text-sm uppercase tracking-wider text-muted">{l.level}</span>
+                </span>
               </div>
-              <p className="text-faint text-xs tracking-widest uppercase">Passions</p>
+            ))}
+          </div>
+        </div>
+
+        <div data-reveal-carte data-lumiere className="panel rounded-3xl p-8 md:p-10">
+          <div className="mb-8 flex items-start justify-between">
+            <div data-pop className="panel rounded-2xl p-3">
+              <Heart size={22} className="text-ink" />
             </div>
-            <h3 className="text-ink text-fluid-2 mb-6 tracking-tight">Centres d'intérêt</h3>
-            <div className="grid grid-cols-2 gap-3">
-              {interests.map((it) => {
-                const Icon = it.icon;
-                return (
-                  <div key={it.name} data-reveal
-                    className="panel rounded-2xl px-4 py-3 flex items-center gap-3"
-                  >
-                    <Icon size={18} className="text-muted" />
-                    <span className="text-ink text-sm md:text-base">{it.name}</span>
-                  </div>
-                );
-              })}
-            </div>
+            <p className="text-xs uppercase tracking-widest text-faint">Passions</p>
+          </div>
+          <h3 className="mb-6 text-fluid-2 tracking-tight text-ink">Centres d'intérêt</h3>
+          <div data-cascade className="grid grid-cols-2 gap-3">
+            {interests.map((it) => {
+              const Icon = it.icon;
+              return (
+                <div key={it.name} className="interet panel flex items-center gap-3 rounded-2xl px-4 py-3">
+                  <Icon size={18} className="interet-icone text-muted" />
+                  <span className="text-sm text-ink md:text-base">{it.name}</span>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 );
 
 export default PersonalSection;

@@ -24,7 +24,7 @@ const ExperienceSection = () => (
     <div className="mx-auto max-w-5xl">
       <Chapitre numero="03" titre="Expérience" />
 
-      <h2 data-split className="mb-5 text-fluid-4 text-ink">
+      <h2 data-split="lettres" className="mb-5 text-fluid-4 text-ink">
         Développeur web <span className="font-display italic text-accent">freelance</span>.
       </h2>
 
@@ -33,9 +33,14 @@ const ExperienceSection = () => (
         prise de besoin jusqu'à la mise en ligne.
       </p>
 
-      <div>
+      {/* Frise : la ligne se remplit d'or au défilement, chaque étape s'allume quand on l'atteint. */}
+      <div data-frise className="relative pl-7 md:pl-10">
+        <span aria-hidden="true" className="absolute inset-y-0 left-0 w-px bg-line">
+          <span data-frise-rempli className="absolute inset-0 origin-top bg-accent" />
+        </span>
         {PRESTATIONS.map((p) => (
           <article key={p.client} className="relative grid grid-cols-12 gap-x-4 gap-y-2 py-7 md:py-9">
+            <span data-frise-point aria-hidden="true" className="frise-point -left-7 top-9 md:-left-10 md:top-11" />
             <span data-trait aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-line" />
             <p data-reveal className="col-span-12 text-fluid--1 font-medium text-faint md:col-span-3">
               {p.periode}

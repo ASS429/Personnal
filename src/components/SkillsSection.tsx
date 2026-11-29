@@ -53,11 +53,13 @@ const skills = [
 const BANDE = skills.flatMap((s) => s.tags);
 
 const SkillsSection = () => (
-  <section id="skills" className="section-alt relative isolate overflow-hidden py-24 md:py-36">
+  <section id="skills" className="relative isolate overflow-hidden py-24 md:py-36">
+    {/* Le fond de la section arrive comme une carte qui s'élargit jusqu'aux bords. */}
+    <div aria-hidden="true" data-rideau className="rideau absolute inset-0 -z-20" />
     <div aria-hidden="true" data-parallax="0.3" className="lueur lueur-bleu -left-[25vmax] top-1/4" />
     <div className="mx-auto max-w-6xl px-6">
       <Chapitre numero="02" titre="Compétences" />
-      <h2 data-split className="mb-12 text-fluid-4 text-ink md:mb-16">
+      <h2 data-split="lettres" className="mb-12 text-fluid-4 text-ink md:mb-16">
         Ce que je <span className="font-display italic text-accent">fais</span>
       </h2>
 
@@ -68,17 +70,18 @@ const SkillsSection = () => (
             <div
               key={s.title}
               data-reveal-carte
+              data-lumiere
               className={`panel rounded-3xl p-8 md:p-10${s.wide ? " md:col-span-2" : ""}`}
             >
               <div className="mb-6 flex items-start justify-between">
-                <div className="panel rounded-2xl p-3">
+                <div data-pop className="panel rounded-2xl p-3">
                   <Icon size={22} className="text-ink" />
                 </div>
                 <p className="text-xs uppercase tracking-widest text-faint">{s.tag}</p>
               </div>
               <h3 className="mb-3 text-fluid-2 tracking-tight text-ink">{s.title}</h3>
               <p className="mb-5 text-sm leading-relaxed text-muted">{s.description}</p>
-              <div className="flex flex-wrap gap-2">
+              <div data-cascade className="flex flex-wrap gap-2">
                 {s.tags.map((t) => (
                   <span
                     key={t}
@@ -95,7 +98,7 @@ const SkillsSection = () => (
     </div>
 
     <div aria-hidden="true" className="bande mt-20 border-y border-line py-6 md:mt-28">
-      <div className="bande-piste">
+      <div data-bande className="bande-piste">
         {[...BANDE, ...BANDE].map((mot, i) => (
           <span key={i} className="flex shrink-0 items-center gap-8 pr-8 font-display text-fluid-3 italic text-faint">
             {mot}

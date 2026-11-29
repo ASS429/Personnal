@@ -23,7 +23,7 @@
     --accent-ink: oklch(0.99 0.01 87);
     /* Or clair et léger : l'or foncé du texte, étalé en lueur, virait au beige gris sur ce fond froid. */
     --halo: oklch(0.84 0.11 85 / 0.32);
-    --bg-alt: oklch(0.955 0.013 237);
+    --bg-alt: oklch(0.945 0.016 237);
     --lueur-or: oklch(0.86 0.1 85 / 0.38);
     --lueur-bleu: oklch(0.83 0.06 237 / 0.5);
     --contour: oklch(0.245 0.05 237 / 0.13);
@@ -72,7 +72,7 @@
       --accent: oklch(0.81 0.13 87);
       --accent-ink: oklch(0.18 0.04 87);
       --halo: oklch(0.81 0.13 87 / 0.22);
-      --bg-alt: oklch(0.185 0.037 237);
+      --bg-alt: oklch(0.195 0.04 237);
       --lueur-or: oklch(0.81 0.13 87 / 0.1);
       --lueur-bleu: oklch(0.42 0.09 240 / 0.3);
       --contour: oklch(0.97 0.01 237 / 0.09);
@@ -93,7 +93,7 @@
     --accent: oklch(0.81 0.13 87);
     --accent-ink: oklch(0.18 0.04 87);
     --halo: oklch(0.81 0.13 87 / 0.22);
-    --bg-alt: oklch(0.185 0.037 237);
+    --bg-alt: oklch(0.195 0.04 237);
     --lueur-or: oklch(0.81 0.13 87 / 0.1);
     --lueur-bleu: oklch(0.42 0.09 240 / 0.3);
     --contour: oklch(0.97 0.01 237 / 0.09);
@@ -412,7 +412,7 @@
   .bande-piste {
     display: flex;
     width: max-content;
-    animation: bande 60s linear infinite;
+    /* Déplacée par GSAP (vitesse et sens du défilement), voir Index.tsx. */
   }
 
   @keyframes bande {
@@ -474,4 +474,227 @@
   .bande-piste {
     animation: none;
   }
+}
+
+/* ======================================================================
+   Animations de la refonte « peps » : navigation, titres, passages,
+   contenus. Les effets pilotés par GSAP vivent dans Index.tsx ; ici, les
+   états et les petites transitions CSS.
+   ====================================================================== */
+
+/* Angle animable du faisceau autour du bouton e-mail. */
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@layer components {
+  /* --- Navigation : texte qui roule au survol --- */
+  .roule {
+    display: inline-flex;
+    overflow: hidden;
+    line-height: 1.25;
+  }
+
+  .roule-in {
+    position: relative;
+    display: block;
+    transition: transform 0.5s var(--ease-out-quint);
+  }
+
+  .roule-double {
+    position: absolute;
+    left: 0;
+    top: 100%;
+  }
+
+  a:hover .roule-in,
+  a:focus-visible .roule-in {
+    transform: translateY(-100%);
+  }
+
+  /* --- Logo : les lettres ondulent au survol --- */
+  .logo-lettre {
+    transition: transform 0.45s var(--ease-out-quint);
+  }
+
+  .logo:hover .logo-lettre {
+    transform: translateY(-4px);
+  }
+
+  /* --- Chapitre en cours (mobile) : roule à chaque changement --- */
+  .nav-chapitre {
+    animation: chapitre 0.55s var(--ease-out-expo) both;
+  }
+
+  @keyframes chapitre {
+    from {
+      opacity: 0;
+      transform: translateY(110%);
+    }
+  }
+
+  /* --- Titres : trait d'or sous le mot en italique (largeur pilotée par --trait) --- */
+  h2 .text-accent {
+    position: relative;
+  }
+
+  h2 .text-accent::after {
+    content: "";
+    position: absolute;
+    left: 0.04em;
+    right: 0.04em;
+    bottom: 0.02em;
+    height: 0.07em;
+    border-radius: 9999px;
+    background: currentColor;
+    opacity: 0.55;
+    transform: scaleX(var(--trait, 0));
+    transform-origin: left center;
+  }
+
+  /* --- Passage de section : fond plein, découpé par GSAP --- */
+  .rideau {
+    background: var(--bg-alt);
+  }
+
+  /* --- Frises : étapes qui s'allument --- */
+  .frise-point {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    border-radius: 9999px;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    transform: translateX(-50%);
+    transition:
+      background-color 0.4s,
+      border-color 0.4s,
+      box-shadow 0.6s var(--ease-out-quint),
+      transform 0.6s var(--ease-out-quint);
+  }
+
+  .frise-point.atteint {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 6px var(--halo);
+    transform: translateX(-50%) scale(1.15);
+  }
+
+  /* --- Cartes : halo qui suit la souris --- */
+  [data-lumiere]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      var(--halo),
+      transparent 45%
+    );
+    opacity: 0;
+    transition: opacity 0.5s;
+    pointer-events: none;
+  }
+
+  [data-lumiere]:hover::after {
+    opacity: 1;
+  }
+
+  /* --- Centres d'intérêt : l'icône s'agite au survol --- */
+  .interet:hover .interet-icone {
+    animation: agite 0.6s var(--ease-out-quint);
+    color: var(--accent);
+  }
+
+  @keyframes agite {
+    25% {
+      transform: rotate(-14deg) scale(1.15);
+    }
+    60% {
+      transform: rotate(10deg) scale(1.1);
+    }
+  }
+
+  /* --- Contact : faisceau d'or qui fait le tour du bouton --- */
+  .faisceau {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--surface), var(--surface)) padding-box,
+      conic-gradient(from var(--angle), var(--border) 0 62%, var(--accent) 82%, var(--border) 100%)
+        border-box;
+    animation: faisceau 4.5s linear infinite;
+  }
+
+  @keyframes faisceau {
+    to {
+      --angle: 360deg;
+    }
+  }
+
+  /* --- Retour en haut : la flèche file vers le haut et revient par le bas --- */
+  .haut:hover .haut-fleche {
+    animation: fleche-haut 0.7s var(--ease-out-expo);
+  }
+
+  @keyframes fleche-haut {
+    45% {
+      transform: translateY(-140%);
+    }
+    46% {
+      transform: translateY(140%);
+    }
+  }
+
+  /* --- Anneau qui suit la souris (le curseur du système reste visible) --- */
+  .curseur {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    mix-blend-mode: difference;
+  }
+
+  .curseur.visible {
+    opacity: 1;
+  }
+
+  .curseur-anneau {
+    display: block;
+    width: 30px;
+    height: 30px;
+    margin: -15px 0 0 -15px;
+    border-radius: 9999px;
+    border: 1.5px solid #fff;
+    transition:
+      transform 0.45s var(--ease-out-quint),
+      background-color 0.3s;
+  }
+
+  .curseur.survol .curseur-anneau {
+    transform: scale(1.8);
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  @media (pointer: coarse) {
+    .curseur {
+      display: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curseur {
+    display: none;
+  }
+}
+
+/* Pastille de la section en cours : `bg-accent/15` ne marche pas, l'accent étant une variable CSS. */
+.nav-pastille {
+  background: color-mix(in oklab, var(--accent) 16%, transparent);
 }

@@ -12,24 +12,85 @@ const LIENS = [
   { href: "#contact", label: "Contact" },
 ];
 
+/** Chapitres du site, dans l'ordre de la page : le repère courant s'affiche dans la barre. */
+const CHAPITRES: Record<string, string> = {
+  about: "01 · À propos",
+  skills: "02 · Compétences",
+  experience: "03 · Expérience",
+  projects: "04 · Projets",
+  education: "05 · Formation",
+  personal: "06 · Personnel",
+  contact: "07 · Contact",
+};
+
+/** Texte qui roule au survol : une copie attend sous la ligne et prend sa place. */
+const Roule = ({ texte }: { texte: string }) => (
+  <span className="roule">
+    <span className="roule-in">
+      {texte}
+      <span aria-hidden="true" className="roule-double">
+        {texte}
+      </span>
+    </span>
+  </span>
+);
+
 /**
- * Transparente sur la vidéo, opaque dès qu'on quitte le hero.
+ * Transparente sur le hero, opaque dès qu'on le quitte. Se retire quand on
+ * descend, revient dès qu'on remonte. Une pastille suit la section en cours.
  * Sous 768 px les liens passent dans un panneau plein écran : les entasser
  * dans la barre donnait des cibles de 28 px, trop petites au doigt.
  */
 const SiteNav = () => {
   const [posee, setPosee] = useState(false);
+  const [masquee, setMasquee] = useState(false);
+  const [actif, setActif] = useState("");
+  const [pastille, setPastille] = useState({ x: 0, l: 0, visible: false });
   const [ouvert, setOuvert] = useState(false);
   const sansMouvement = useReducedMotion();
   const boutonRef = useRef<HTMLButtonElement>(null);
   const panneauRef = useRef<HTMLDivElement>(null);
+  const liensRef = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setPosee(window.scrollY > window.innerHeight * 0.72);
+    let dernier = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setPosee(y > window.innerHeight * 0.72);
+      if (y < window.innerHeight * 0.5) setActif("");
+      // Seuil de 8 px : les petits à-coups du doigt ne font pas clignoter la barre.
+      if (Math.abs(y - dernier) > 8) {
+        setMasquee(y > dernier && y > window.innerHeight);
+        dernier = y;
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // Section en cours : celle qui traverse la ligne médiane de l'écran.
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entrees) => {
+        for (const e of entrees) if (e.isIntersecting) setActif(e.target.id);
+      },
+      { rootMargin: "-50% 0px -50% 0px" },
+    );
+    Object.keys(CHAPITRES).forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+    return () => io.disconnect();
+  }, []);
+
+  // La pastille glisse sous le lien de la section en cours (grand écran).
+  useEffect(() => {
+    const lien = liensRef.current?.querySelector<HTMLElement>(`a[href="#${actif}"]`);
+    setPastille((p) =>
+      lien ? { x: lien.offsetLeft, l: lien.offsetWidth, visible: true } : { ...p, visible: false },
+    );
+  }, [actif]);
 
   // Menu ouvert : on bloque le défilement et on capte Échap.
   useEffect(() => {
@@ -71,47 +132,95 @@ const SiteNav = () => {
       >
         <nav
           aria-label="Navigation principale"
-          className={`mx-auto flex max-w-5xl items-center justify-between gap-2 rounded-full py-2 pl-4 pr-2 transition-colors duration-500 sm:gap-4 sm:py-2.5 sm:pl-5 sm:pr-2.5 ${
+          // Au clavier, la barre doit revenir même si on l'avait retirée en descendant.
+          onFocus={() => setMasquee(false)}
+          className={`mx-auto flex max-w-5xl items-center justify-between gap-2 rounded-full py-2 pl-4 pr-2 transition-[background-color,border-color,transform] duration-500 ease-out-quint sm:gap-4 sm:py-2.5 sm:pl-5 sm:pr-2.5 ${
             posee || ouvert ? "panel" : "panel-onvideo"
-          }`}
+          } ${masquee && !ouvert ? "-translate-y-[170%]" : ""}`}
         >
-          <div className="flex items-center gap-6">
+          <div className="flex min-w-0 items-center gap-4 md:gap-6">
             <a
               href="#top"
               onClick={() => setOuvert(false)}
-              className={`-mx-1 flex min-h-11 items-center px-1 font-display text-fluid-1 font-semibold leading-none tracking-tight ${
+              aria-label="Arfang, retour en haut"
+              className={`logo -mx-1 flex min-h-11 items-center px-1 font-display text-fluid-1 font-semibold leading-none tracking-tight ${
                 posee || ouvert ? "text-ink" : "text-white"
               }`}
             >
-              Arfang
+              {"Arfang".split("").map((lettre, i) => (
+                <span
+                  key={i}
+                  aria-hidden="true"
+                  className="logo-lettre inline-block"
+                  style={{ transitionDelay: `${i * 35}ms` }}
+                >
+                  {lettre}
+                </span>
+              ))}
             </a>
 
-            <ul className="hidden items-center gap-6 md:flex">
-              {LIENS.slice(0, 4).map((l) => (
-                <li key={l.href}>
-                  <a
-                    href={l.href}
-                    className={`flex min-h-11 items-center text-fluid--1 font-medium transition-colors ${
-                      posee ? "text-muted hover:text-ink" : "text-white/70 hover:text-white"
-                    }`}
-                  >
-                    {l.label}
-                  </a>
-                </li>
-              ))}
+            {/* Mobile : le chapitre en cours remplace les liens, et roule à chaque changement. */}
+            {posee && actif && !ouvert && (
+              <span
+                key={actif}
+                aria-hidden="true"
+                className="nav-chapitre truncate text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-accent md:hidden"
+              >
+                {CHAPITRES[actif]}
+              </span>
+            )}
+
+            <ul ref={liensRef} className="relative isolate hidden items-center gap-1 md:flex">
+              <li
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-y-1.5 left-0 -z-10 rounded-full transition-[transform,width,opacity] duration-500 ease-out-quint ${
+                  posee ? "nav-pastille" : "bg-white/10"
+                }`}
+                style={{
+                  width: pastille.l,
+                  transform: `translateX(${pastille.x}px)`,
+                  opacity: pastille.visible ? 1 : 0,
+                }}
+              />
+              {LIENS.slice(0, 4).map((l) => {
+                const enCours = l.href === `#${actif}`;
+                return (
+                  <li key={l.href}>
+                    <a
+                      href={l.href}
+                      aria-current={enCours ? "location" : undefined}
+                      className={`flex min-h-11 items-center px-3 text-fluid--1 font-medium transition-colors ${
+                        posee
+                          ? enCours
+                            ? "text-ink"
+                            : "text-muted hover:text-ink"
+                          : enCours
+                            ? "text-white"
+                            : "text-white/70 hover:text-white"
+                      }`}
+                    >
+                      <Roule texte={l.label} />
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <ThemeToggle surVideo={surVideo} />
+            {/* Sur mobile, le thème passe dans le menu : la barre garde la place du chapitre en cours. */}
+            <div className="hidden md:block">
+              <ThemeToggle surVideo={surVideo} />
+            </div>
 
             <a
               href="#contact"
-              className={`hidden min-h-11 items-center rounded-full px-4 text-fluid--1 font-semibold transition-transform duration-300 ease-out-quint hover:scale-[1.04] md:flex ${
+              data-magnetique
+              className={`hidden min-h-11 items-center rounded-full px-4 text-fluid--1 font-semibold md:flex ${
                 posee ? "bg-accent text-accent-ink" : "bg-accent-onvideo text-accent-onvideo-ink"
               }`}
             >
-              Contact
+              <Roule texte="Contact" />
             </a>
 
             <button
@@ -174,6 +283,11 @@ const SiteNav = () => {
             >
               Voir mon CV
             </a>
+
+            <div className="mt-6 flex items-center justify-between gap-4">
+              <span className="text-fluid--1 font-medium text-muted">Thème</span>
+              <ThemeToggle surVideo={false} />
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

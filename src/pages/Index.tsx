@@ -18,8 +18,14 @@ import { AVEC_MOUVEMENT, ScrollTrigger, SplitText, gsap, useGSAP } from "@/lib/g
   data-parallax     décor qui file plus lentement que la page (valeur = amplitude)
   data-split        titre ou chapô dévoilé ligne par ligne
   data-scrub-words  phrase dont les mots s'allument au rythme du défilement
+  data-split="lettres"  grand titre : lettres qui basculent, mot en italique souligné d'or
   data-trait        filet qui se dessine de gauche à droite
   data-compte       nombre qui défile jusqu'à sa valeur
+  data-rideau       fond de section qui s'élargit en entrant et se resserre en sortant
+  data-frise        frise qui se remplit ; data-frise-point s'allume une fois atteint
+  data-pop          icône qui jaillit ; data-cascade : enfants qui tombent l'un après l'autre
+  data-bande        bande qui suit la vitesse et le sens du défilement
+  data-magnetique   bouton attiré par la souris ; data-lumiere : halo qui suit la souris
 */
 const Index = () => {
   const racine = useRef<HTMLDivElement>(null);
@@ -129,18 +135,99 @@ const Index = () => {
         });
 
         q("[data-split]").forEach((titre) => {
+          const lettres = titre.dataset.split === "lettres";
           SplitText.create(titre, {
-            type: "lines",
-            mask: "lines",
+            type: lettres ? "words,chars" : "lines",
+            ...(lettres ? {} : { mask: "lines" as const }),
             autoSplit: true,
-            onSplit: (s) =>
-              gsap.from(s.lines, {
-                yPercent: 115,
-                duration: 1.3,
-                ease: "expo.out",
-                stagger: 0.1,
-                scrollTrigger: declencheur(titre, "top 88%"),
-              }),
+            onSplit: (s) => {
+              if (!lettres) {
+                return gsap.from(s.lines, {
+                  yPercent: 115,
+                  duration: 1.3,
+                  ease: "expo.out",
+                  stagger: 0.1,
+                  scrollTrigger: declencheur(titre, "top 88%"),
+                });
+              }
+              // Grands titres : chaque lettre bascule depuis l'arrière, puis un trait d'or
+              // vient souligner le mot en italique.
+              const tl = gsap.timeline({ scrollTrigger: declencheur(titre, "top 88%") });
+              tl.from(s.chars, {
+                opacity: 0,
+                yPercent: 70,
+                rotateX: -85,
+                transformPerspective: 500,
+                transformOrigin: "50% 100%",
+                duration: 0.9,
+                ease: "back.out(1.7)",
+                stagger: 0.022,
+              });
+              const accents = titre.querySelectorAll(".text-accent");
+              if (accents.length) {
+                tl.fromTo(accents, { "--trait": 0 }, { "--trait": 1, duration: 0.8, ease: "expo.inOut" }, "-=0.35");
+              }
+              return tl;
+            },
+          });
+        });
+
+        // Passage de section : le fond arrive en carte arrondie, s'élargit jusqu'aux bords,
+        // puis se resserre en sortant.
+        q("[data-rideau]").forEach((rideau) => {
+          gsap
+            .timeline({
+              scrollTrigger: { trigger: rideau.parentElement, start: "top bottom", end: "bottom top", scrub: true },
+            })
+            .fromTo(
+              rideau,
+              { clipPath: "inset(7% 5% 0% 5% round 3rem)" },
+              { clipPath: "inset(0% 0% 0% 0% round 0rem)", ease: "power2.out", duration: 0.3 },
+            )
+            .to(rideau, { clipPath: "inset(0% 0% 0% 0% round 0rem)", duration: 0.4 })
+            .to(rideau, { clipPath: "inset(0% 5% 7% 5% round 3rem)", ease: "power2.in", duration: 0.3 });
+        });
+
+        // Frises : la ligne se remplit au rythme du défilement, chaque étape s'allume une fois atteinte.
+        q("[data-frise]").forEach((frise) => {
+          gsap.fromTo(
+            frise.querySelector("[data-frise-rempli]"),
+            { scaleY: 0 },
+            {
+              scaleY: 1,
+              ease: "none",
+              scrollTrigger: { trigger: frise, start: "top 60%", end: "bottom 60%", scrub: true },
+            },
+          );
+          frise.querySelectorAll("[data-frise-point]").forEach((point) => {
+            ScrollTrigger.create({
+              trigger: point,
+              start: "top 60%",
+              end: "max",
+              onToggle: (s) => point.classList.toggle("atteint", s.isActive),
+            });
+          });
+        });
+
+        // Icônes qui jaillissent, puis contenus (étiquettes, points, pastilles) en cascade.
+        q("[data-pop]").forEach((icone) => {
+          gsap.from(icone, {
+            scale: 0,
+            rotate: -25,
+            duration: 0.9,
+            ease: "back.out(2.2)",
+            scrollTrigger: declencheur(icone, "top 88%"),
+          });
+        });
+        q("[data-cascade]").forEach((groupe) => {
+          gsap.from(groupe.children, {
+            opacity: 0,
+            y: 14,
+            scale: 0.8,
+            duration: 0.6,
+            ease: "back.out(1.8)",
+            stagger: 0.05,
+            scrollTrigger: declencheur(groupe, "top 90%"),
           });
         });
 
@@ -182,8 +269,85 @@ const Index = () => {
           });
         });
 
+        const nettoyages: (() => void)[] = [];
+
+        // Bande des compétences : avance seule, accélère et s'incline avec la vitesse du
+        // défilement, et change de sens quand on remonte.
+        const bande = q("[data-bande]")[0];
+        if (bande) {
+          let x = 0;
+          let sens = 1;
+          let elan = 0;
+          const suivi = ScrollTrigger.create({
+            trigger: bande,
+            start: "top bottom",
+            end: "bottom top",
+            onUpdate: (s) => {
+              sens = s.direction;
+              elan = Math.min(900, Math.abs(s.getVelocity()) * 0.6);
+            },
+          });
+          const avancer = (_temps: number, dt: number) => {
+            if (!suivi.isActive) return;
+            const moitie = bande.scrollWidth / 2;
+            x = gsap.utils.wrap(-moitie, 0, x - ((45 + elan) * sens * dt) / 1000);
+            gsap.set(bande, { x, skewX: -sens * Math.min(10, elan / 60) });
+            elan *= 0.94;
+          };
+          gsap.ticker.add(avancer);
+          nettoyages.push(() => gsap.ticker.remove(avancer));
+        }
+
+        // Souris seulement : anneau qui suit le curseur, boutons aimantés, halo sur les cartes.
+        if (window.matchMedia("(pointer: fine)").matches) {
+          const curseur = q("[data-curseur]")[0];
+          const cx = gsap.quickTo(curseur, "x", { duration: 0.35, ease: "power3" });
+          const cy = gsap.quickTo(curseur, "y", { duration: 0.35, ease: "power3" });
+          const onPointeur = (e: PointerEvent) => {
+            cx(e.clientX);
+            cy(e.clientY);
+            curseur.classList.add("visible");
+            const cible = e.target instanceof Element ? e.target : null;
+            curseur.classList.toggle("survol", !!cible?.closest("a, button"));
+            const carte = cible?.closest<HTMLElement>("[data-lumiere]");
+            if (carte) {
+              const r = carte.getBoundingClientRect();
+              carte.style.setProperty("--mx", `${e.clientX - r.left}px`);
+              carte.style.setProperty("--my", `${e.clientY - r.top}px`);
+            }
+          };
+          const onSortie = () => curseur.classList.remove("visible");
+          window.addEventListener("pointermove", onPointeur, { passive: true });
+          document.documentElement.addEventListener("pointerleave", onSortie);
+          nettoyages.push(() => {
+            window.removeEventListener("pointermove", onPointeur);
+            document.documentElement.removeEventListener("pointerleave", onSortie);
+          });
+
+          q("[data-magnetique]").forEach((bouton) => {
+            const mx = gsap.quickTo(bouton, "x", { duration: 0.8, ease: "elastic.out(1, 0.4)" });
+            const my = gsap.quickTo(bouton, "y", { duration: 0.8, ease: "elastic.out(1, 0.4)" });
+            const attirer = (e: PointerEvent) => {
+              const r = bouton.getBoundingClientRect();
+              mx((e.clientX - r.left - r.width / 2) * 0.35);
+              my((e.clientY - r.top - r.height / 2) * 0.35);
+            };
+            const relacher = () => {
+              mx(0);
+              my(0);
+            };
+            bouton.addEventListener("pointermove", attirer);
+            bouton.addEventListener("pointerleave", relacher);
+            nettoyages.push(() => {
+              bouton.removeEventListener("pointermove", attirer);
+              bouton.removeEventListener("pointerleave", relacher);
+            });
+          });
+        }
+
         // Les polices changent la hauteur des blocs : on recalcule les déclencheurs une fois chargées.
         document.fonts?.ready.then(() => ScrollTrigger.refresh());
+        return () => nettoyages.forEach((n) => n());
       });
     },
     { scope: racine },
@@ -197,6 +361,11 @@ const Index = () => {
       >
         Aller au contenu
       </a>
+
+      {/* Anneau qui suit la souris : le curseur du système reste affiché dessous. */}
+      <div data-curseur aria-hidden="true" className="curseur">
+        <span className="curseur-anneau" />
+      </div>
 
       <div
         data-progression

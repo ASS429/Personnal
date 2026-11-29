@@ -188,6 +188,21 @@ const ProjectsSection = () => {
         const el = piste.current;
         if (!el) return;
         const course = () => el.scrollWidth - window.innerWidth;
+
+        // Compteur « 01 / 06 » et barre : le chiffre roule vers le haut ou le bas selon le sens.
+        const compteur = racine.current?.querySelector<HTMLElement>("[data-compteur]");
+        const barre = racine.current?.querySelector<HTMLElement>("[data-barre]");
+        let courant = 1;
+        const suivre = (p: number) => {
+          if (barre) gsap.set(barre, { scaleX: p });
+          const n = Math.min(PROJETS.length, Math.floor(p * PROJETS.length) + 1);
+          if (!compteur || n === courant) return;
+          const sens = n > courant ? 1 : -1;
+          courant = n;
+          compteur.textContent = String(n).padStart(2, "0");
+          gsap.fromTo(compteur, { yPercent: 100 * sens }, { yPercent: 0, duration: 0.45, ease: "power3.out" });
+        };
+
         const tween = gsap.to(el, {
           x: () => -course(),
           ease: "none",
@@ -198,6 +213,7 @@ const ProjectsSection = () => {
             pin: true,
             scrub: 0.8,
             invalidateOnRefresh: true,
+            onUpdate: (s) => suivre(s.progress),
           },
         });
         defilement.current = tween.scrollTrigger ?? null;
@@ -245,6 +261,23 @@ const ProjectsSection = () => {
 
   return (
     <section id="projects" ref={racine} className="section-alt relative isolate overflow-hidden lg:h-[100svh] lg:[overflow:clip]">
+      {/* Hors de la piste : reste en place pendant que les cartes défilent. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-8 left-[6vw] z-10 hidden items-center gap-4 lg:flex motion-reduce:hidden"
+      >
+        <span className="inline-flex overflow-hidden font-display text-fluid-2 font-semibold leading-none tabular-nums text-ink">
+          <span data-compteur className="inline-block">
+            01
+          </span>
+        </span>
+        <span className="relative h-px w-28 bg-line">
+          <span data-barre className="absolute inset-0 origin-left scale-x-0 bg-accent" />
+        </span>
+        <span className="font-display text-fluid-0 tabular-nums text-faint">
+          {String(PROJETS.length).padStart(2, "0")}
+        </span>
+      </div>
       <div
         ref={piste}
         onFocus={onFocus}
@@ -252,7 +285,7 @@ const ProjectsSection = () => {
       >
         <header className="shrink-0 lg:w-[min(30rem,34vw)] lg:pr-8">
           <Chapitre numero="04" titre="Projets" />
-          <h2 data-split className="text-fluid-5 leading-[1.02] text-ink">
+          <h2 data-split="lettres" className="text-fluid-5 leading-[1.02] text-ink">
             Projets <span className="font-display italic text-accent">sélectionnés</span>
           </h2>
           <p data-split className="mt-6 max-w-[36ch] text-fluid-0 leading-relaxed text-muted">

@@ -28,13 +28,18 @@ const EducationSection = () => (
     <div className="mx-auto max-w-5xl">
       <Chapitre numero="05" titre="Formation" />
 
-      <h2 data-split className="mb-12 text-fluid-4 text-ink md:mb-16">
+      <h2 data-split="lettres" className="mb-12 text-fluid-4 text-ink md:mb-16">
         Parcours <span className="font-display italic text-accent">académique</span>.
       </h2>
 
-      <div>
+      {/* Frise : la ligne se remplit d'or au défilement, chaque étape s'allume quand on l'atteint. */}
+      <div data-frise className="relative pl-7 md:pl-10">
+        <span aria-hidden="true" className="absolute inset-y-0 left-0 w-px bg-line">
+          <span data-frise-rempli className="absolute inset-0 origin-top bg-accent" />
+        </span>
         {education.map((e) => (
           <div key={e.school + e.degree} className="relative grid grid-cols-12 gap-4 py-6 md:py-8">
+            <span data-frise-point aria-hidden="true" className="frise-point -left-7 top-8 md:-left-10 md:top-10" />
             <span data-trait aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-line" />
             <p data-reveal className="col-span-12 text-sm tracking-wider text-faint md:col-span-3">
               {e.dates}

@@ -173,7 +173,8 @@ const HeroSection = () => {
             >
               <a
                 href="#projects"
-                className="group flex items-center gap-3 rounded-full bg-accent-onvideo py-2 pl-6 pr-2 text-fluid--1 font-semibold text-accent-onvideo-ink transition-transform duration-300 ease-out-quint hover:scale-[1.04]"
+                data-magnetique
+                className="group flex items-center gap-3 rounded-full bg-accent-onvideo py-2 pl-6 pr-2 text-fluid--1 font-semibold text-accent-onvideo-ink"
               >
                 Voir les projets
                 <span className="grid h-8 w-8 place-items-center rounded-full bg-accent-onvideo-ink text-accent-onvideo transition-transform duration-300 ease-out-quint group-hover:translate-x-0.5">
