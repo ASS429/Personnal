@@ -123,8 +123,8 @@ const HeroSection = () => {
               <img
                 src={portrait}
                 alt="Arfang Souleymane Sané"
-                width={661}
-                height={978}
+                width={777}
+                height={1400}
                 fetchPriority="high"
                 className="h-[56svh] w-auto md:h-[62svh] xl:h-[86svh]"
               />
